@@ -1,0 +1,38 @@
+import React from 'react';
+import { View, Image, TouchableOpacity, Text } from 'react-native';
+import { styles, screenWidth } from './header.style'; // Importez les styles et les dimensions de l'écran
+import { useNavigation } from '@react-navigation/native';
+import { palette } from '../../theme/palette';
+
+const Header = () => {
+
+    const navigation = useNavigation<any>();
+  return (
+    <View style={styles.container}>
+
+
+        <View style={styles.logocontainer}>
+        <Image source={require('../../../assets/images/logo333.png')} style={styles.logo} resizeMode="contain" />
+      <Text style={{ fontWeight:"600", textShadowColor:palette.colorProjet1,
+        color:palette.black,
+        fontSize:20,
+        marginTop:"10%",
+        }}>Décoverie</Text>
+        </View>
+     
+      <TouchableOpacity
+        onPress={() => navigation.navigate("Profil")}
+        style={styles.profileContainer}
+      >
+        <Image
+          //source={{ uri: user?.profilePic }}
+           source={require('../../../assets/images/prf.png')}
+          style={styles.profileImage}
+          resizeMode="cover"
+        />
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+export default Header;

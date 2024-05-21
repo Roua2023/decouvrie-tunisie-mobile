@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "300887105211",
+    "project_id": "dbprojectpfe",
+    "storage_bucket": "dbprojectpfe.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:300887105211:android:0712226b3eb0de1e66d39e",
+        "android_client_info": {
+          "package_name": "com.rouapfe.beaconapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDH6Lqs2xac71HczW_4Z8WWbSIpP8h4c5o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
