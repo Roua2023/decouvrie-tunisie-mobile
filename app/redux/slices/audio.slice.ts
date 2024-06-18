@@ -3,30 +3,19 @@ import {createAsyncThunk, createSlice} from '@reduxjs/toolkit';
 import {IAuthState} from '../../@types/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { convertireTextVersAudioAPI, recupererAudioAPI } from '../sagas/requests/expos.requests';
+import { convertireTextVersAudioLieuxAPI } from '../sagas/requests/lieu.requests';
 
 const initialState = {
   isLoading: false,
   error: null,
   urlAudio: null,
   convertedAudio: null,
- 
+  convertedAudiolieu: null,
 };
 
-export const recupererAudio= createAsyncThunk(
-  "audioexpo/recupererAudio",
-  async ({ visitorId }: { visitorId: string}, thunkApi) => {
-    try {
-      const response = await recupererAudioAPI(visitorId);
-      console.log("data audio from slice ",response.data);
-      
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  }
-);
 
 
+  //genere l'audio pour l'exposition
 export const convertireTextVersAudioEtStoker = createAsyncThunk(
     "audioexpo/convertireTextVersAudioEtStoker",
     async ({ visitorId,lang, text }: { visitorId: string,lang:string, text: string }, thunkApi) => {
@@ -41,7 +30,22 @@ export const convertireTextVersAudioEtStoker = createAsyncThunk(
       }
     }
   );
-  
+
+  //genere l'audio pour le lieu
+  export const convertireTextVersAudioEtStokerLieux = createAsyncThunk(
+    "audioexpo/convertireTextVersAudioEtStokerLieux",
+    async ({ visitorId,lang, text }: { visitorId: string,lang:string, text: string }, thunkApi) => {
+      try {
+        const response = await convertireTextVersAudioLieuxAPI(visitorId,lang,text);
+        console.log("Audio converted successfully:", response.data);
+        console.log("response from slice creer audio lieu",response.data);
+        
+        return response.data;
+      } catch (error) {
+        throw error;
+      }
+    }
+  );
 
 const audioSlice = createSlice({
   name: 'audioexpo',
@@ -61,7 +65,7 @@ const audioSlice = createSlice({
       state.urlAudio = null;
       state.error = action.payload;
     },
-
+//pour exposition
     convertireTextVersAudioEtStokerRequest(state, action) {
         state.isLoading = true;
         state.convertedAudio = null;
@@ -76,13 +80,25 @@ const audioSlice = createSlice({
         state.convertedAudio = null;
         state.error = action.payload;
       },
+
+      //pour lieu
+      convertireTextVersAudioEtStokerLieuxRequest(state, action) {
+        state.isLoading = true;
+        state.convertedAudiolieu = null;
+        state.error = null;
+      },
+      convertireTextVersAudioEtStokerLieuxSuccess(state, action) {
+        state.isLoading = false;
+        state.convertedAudiolieu = action.payload;
+      },
+      convertireTextVersAudioEtStokerLieuxFailure(state, action) {
+        state.isLoading = false;
+        state.convertedAudiolieu = null;
+        state.error = action.payload;
+      },
   },
   extraReducers: (builder) => {
-    builder.addCase(recupererAudio.fulfilled, (state, action) => {
-      state.isLoading = false;
-      state.urlAudio = action.payload;
-      state.error = null;
-    });
+   
 
 
     builder.addCase(convertireTextVersAudioEtStoker.fulfilled, (state, action) => {
@@ -90,12 +106,22 @@ const audioSlice = createSlice({
         state.convertedAudio = action.payload;
         state.error = null;
       });
+
+
   },
 });
 
 
 export const { recupererAudioRequest, recupererAudioSuccess,
   recupererAudioFailure,
-  convertireTextVersAudioEtStokerRequest,   convertireTextVersAudioEtStokerSuccess, convertireTextVersAudioEtStokerFailure } = audioSlice.actions;
+  convertireTextVersAudioEtStokerRequest,   
+  convertireTextVersAudioEtStokerSuccess, 
+  convertireTextVersAudioEtStokerFailure ,
+  convertireTextVersAudioEtStokerLieuxRequest,
+  convertireTextVersAudioEtStokerLieuxSuccess,
+  convertireTextVersAudioEtStokerLieuxFailure
+
+
+} = audioSlice.actions;
 
 export default audioSlice.reducer;

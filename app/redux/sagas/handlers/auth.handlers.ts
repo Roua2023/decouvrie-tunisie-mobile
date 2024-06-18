@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 //export function* handleLogin(action: any): Generator<any, any, any> {}
 import { put, call } from 'redux-saga/effects';
-import { getUserByID, loginAPI, registryAPI } from '../requests/auth.requests';
-import { loginSuccess, loginFailure } from '../../slices/auth.slice';
+import { changerPasswordAPI, envoyerOtpAPI, forgetPasswordAPI, getUserByID, loginAPI, modifierProfileAPI, registryAPI, supprimerProfileAPI, uploadImageAPI, verifierOtpAPI } from '../requests/auth.requests';
+import { loginSuccess, loginFailure, forgetPasswordSuccess, forgetPasswordFailure, verifierOtpSuccess, verifierOtpFailure, envoyerOtpSuccess, envoyerOtpFailure } from '../../slices/auth.slice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getUserFailure, getUserSuccess } from '../../slices/profil.slice';
+import { changerPasswordFailure, changerPasswordSuccess, getUserFailure, getUserSuccess, modifierProfileFailure, modifierProfileSuccess, supprimerProfileFailure, supprimerProfileSuccess, uploadImageFailure, uploadImageSuccess } from '../../slices/profil.slice';
 import { registryFailure, registrySuccess } from '../../slices/register.slice';
 
 // export function* handleLogin(action: any): Generator<any, any, any> {
@@ -63,5 +63,128 @@ export function* GetUserById(action: any): Generator<any, any, any> {
     }
   } catch (error:any) {
     yield put(getUserFailure(error.message)); // Gérer les erreurs
+  }
+}
+
+
+export function* handleEnvoyerOtp(action: any): Generator<any, any, any> {
+  try {
+    const response = yield call(envoyerOtpAPI,action.payload.to); // Appel de l'API avec call
+
+    if (response.ok) {
+      // Traitez les données en cas de succès de la requête
+      yield put(envoyerOtpSuccess(response.data));
+      // Dispatchez ici d'autres actions si nécessaire
+    } else {
+      yield put(envoyerOtpFailure('Échec de l\'envoi de l\'OTP')); // En cas d'échec de la requête
+    }
+  } catch (error: any) {
+    yield put(envoyerOtpFailure(error.message)); // Gestion des erreurs
+  }
+}
+
+
+export function* handleVerifierOtp(action: any): Generator<any, any, any> {
+  try {
+    const { otp, email } = action.payload; // Récupérez l'email et l'otp depuis l'action payload
+    const response = yield call(verifierOtpAPI, otp, email); // Appel de l'API avec call
+
+    if (response.status === 200) { // Vérifiez le statut de la réponse
+      // Traitez les données en cas de succès de la requête
+      yield put(verifierOtpSuccess(response.data));
+      // Dispatchez ici d'autres actions si nécessaire
+    } else {
+      yield put(verifierOtpFailure('Échec de la vérification de l\'OTP')); // En cas d'échec de la requête
+    }
+  } catch (error: any) {
+    yield put(verifierOtpFailure(error.message)); // Gestion des erreurs
+  }
+}
+
+
+
+export function* handleForgetPassword(action: any): Generator<any, any, any> {
+  try {
+    const { email, newPassword, confirmPassword } = action.payload; // Récupérez les informations depuis l'action payload
+    const response = yield call(forgetPasswordAPI, email, newPassword, confirmPassword); // Appel de l'API avec call
+
+    if (response.status === 200) { // Vérifiez le statut de la réponse
+      // Traitez les données en cas de succès de la requête
+      yield put(forgetPasswordSuccess(response.data));
+      // Dispatchez ici d'autres actions si nécessaire
+    } else {
+      yield put(forgetPasswordFailure('Échec de la modification du mot de passe')); // En cas d'échec de la requête
+    }
+  } catch (error: any) {
+    yield put(forgetPasswordFailure(error.message)); // Gestion des erreurs
+  }
+}
+
+
+export function* handleChangerPassword(action: any): Generator<any, any, any> {
+  try {
+    const { email, oldPassword, newPassword, confirmPassword } = action.payload; // Récupérez les informations depuis l'action payload
+    const response = yield call(changerPasswordAPI, email, oldPassword, newPassword, confirmPassword); // Appel de l'API avec call
+
+    if (response.status === 200) { // Vérifiez le statut de la réponse
+      // Traitez les données en cas de succès de la requête
+      yield put(changerPasswordSuccess(response.data));
+      // Dispatchez ici d'autres actions si nécessaire
+    } else {
+      yield put(changerPasswordFailure('Échec de la modification du mot de passe')); // En cas d'échec de la requête
+    }
+  } catch (error: any) {
+    yield put(changerPasswordFailure(error.message)); // Gestion des erreurs
+  }
+}
+
+
+export function* handleModifierProfile(action: any): Generator<any, any, any> {
+  try {
+    const { id, nom, prenom, email,imageProfile } = action.payload; // Récupérez les informations depuis l'action payload
+    const response = yield call(modifierProfileAPI, id, nom, prenom, email,imageProfile); // Appel de l'API avec call
+
+    if (response.status === 200) { // Vérifiez le statut de la réponse
+      // Traitez les données en cas de succès de la requête
+      yield put(modifierProfileSuccess(response.data));
+      // Dispatchez ici d'autres actions si nécessaire
+    } else {
+      yield put(modifierProfileFailure('Échec de la modification de donnée profile')); // En cas d'échec de la requête
+    }
+  } catch (error: any) {
+    yield put(modifierProfileFailure(error.message)); // Gestion des erreurs
+  }
+}
+
+export function* handleSupprimerProfile(action: any): Generator<any, any, any> {
+  try {
+    const response = yield call(supprimerProfileAPI, action.payload.id); // Appel de l'API avec call
+
+    if (response.status === 200) { // Vérifiez le statut de la réponse
+      // Traitez les données en cas de succès de la requête
+      yield put(supprimerProfileSuccess(response.data));
+      // Dispatchez ici d'autres actions si nécessaire
+    } else {
+      yield put(supprimerProfileFailure('Échec de la modification de donnée profile')); // En cas d'échec de la requête
+    }
+  } catch (error: any) {
+    yield put(supprimerProfileFailure(error.message)); // Gestion des erreurs
+  }
+}
+
+export function* handleUploadImage(action: any): Generator<any, any, any> {
+  try {
+    const { file } = action.payload; // Récupérez les informations depuis l'action payload
+    const response = yield call(uploadImageAPI, file); // Appel de l'API avec call
+
+    if (response.status === 200) { // Vérifiez le statut de la réponse
+      // Traitez les données en cas de succès de la requête
+      yield put(uploadImageSuccess(response.data));
+      // Dispatchez ici d'autres actions si nécessaire
+    } else {
+      yield put(uploadImageFailure('Échec de la chargement de image profile')); // En cas d'échec de la requête
+    }
+  } catch (error: any) {
+    yield put(uploadImageFailure(error.message)); // Gestion des erreurs
   }
 }

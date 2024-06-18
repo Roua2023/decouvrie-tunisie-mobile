@@ -1,111 +1,115 @@
 import { StyleSheet, Dimensions } from 'react-native';
 import { palette } from '../../theme/palette';
+import { typography } from '../../theme';
 
 const screenWidth = Dimensions.get('screen').width;
 const screenHeight = Dimensions.get('screen').height;
 
 export const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+  },
+  searchBar: {
+    backgroundColor: '#fff',
+    paddingHorizontal: screenWidth * 0.05,
+    paddingVertical: 10,
+    marginHorizontal: screenWidth * 0.05,
+    marginTop: 10,
+    borderRadius: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    elevation: 3,
+  },
+  sectionHeader: {
+    backgroundColor: palette.colorProject,
+    paddingVertical: 10,
+    paddingHorizontal: screenWidth * 0.05,
+    borderRadius: 10,
+  },
+  sectionHeaderText: {
+    fontSize: 18,
+    color: "white",
+    fontWeight: 'bold',
+  },
+  list: {
+    paddingHorizontal: screenWidth * 0.05,
+  },
+  item: {
+    flexDirection: 'row',
+    backgroundColor: '#FFF1AA',
+    padding: screenWidth * 0.03, // Réduit le rembourrage
+    marginVertical: screenHeight * 0.015, // Réduit la marge verticale
+    borderRadius: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    elevation: 3,
+  },
+  avatar: {
+    width: screenWidth * 0.18, // Réduit la taille de l'avatar
+    height: screenWidth * 0.18,
+    borderRadius: screenWidth * 0.075,
+    marginRight: screenWidth * 0.02, // Réduit la marge
+  },
+  textContainer: {
+    // flex: 1,
+    marginLeft: screenWidth * 0, // Réduit la marge
+  },
+  name: {
+    fontSize: screenWidth * 0.04, // Réduit la taille de la police
+    fontWeight: 'bold',
+    color: palette.colorProject,
+    fontFamily: typography.secondary,
+    marginBottom: screenWidth * 0.01, // Réduit la marge
+  },
+  location: {
+    fontSize: 15, // Réduit la taille de la police
+    color: '#666',
+    fontFamily: typography.secondary,
 
+  },
   
-    container: {
-      flex: 1,
-      backgroundColor: '#f5f5f5',
-     
-     
-    },
+  detailsContainer: {
+    flex:1,
+    flexDirection: 'column',
+    alignItems: 'center',
+    // marginTop: screenWidth * 0.02,
+  },
+  time: {
+    fontSize: 15,
+    color: palette.colorProjet1,
+  },
+  duration: {
+    fontSize: 15,
+    color: '#666',
+  },
+  titleContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: screenHeight * 0.02,
+    marginLeft: "4%",
+    marginTop: "-10%",
 
-
-    searchBar: {
-        backgroundColor: '#fff',
-        paddingHorizontal: 20,
-        paddingVertical: 10,
-        marginHorizontal: 20,
-        marginTop: 10,
-        borderRadius: 10,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 5,
-        elevation: 3,
-      },
-    sectionHeader: {
-      backgroundColor:  palette.colorProject,
-      //"#FFEFA7",
-      paddingVertical: 10,
-      paddingHorizontal: 20,
-    },
-    sectionHeaderText: {
-      fontSize: 18,
-      color:"white",
-      fontWeight: 'bold',
-    },
-    list: {
-      paddingHorizontal: 14,
-    },
-    item: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: '#FFF1AA',
-      padding: 15,
-      marginVertical: 5,
-      borderRadius: 10,
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.2,
-      shadowRadius: 5,
-      elevation: 3,
-    },
-    avatar: {
-      width: 50,
-      height: 50,
-      borderRadius: 25,
-      marginRight: 15,
-    },
-    textContainer: {
-      flex: 1,
-    },
-    name: {
-      fontSize: 18,
-      fontWeight: 'bold',
-      color: palette.colorProject,
-    },
-    location: {
-      fontSize: 14,
-      color: '#666',
-    },
-    detailsContainer: {
-      alignItems: 'flex-end',
-      justifyContent: 'center',
-    },
-    time: {
-      fontSize: 14,
-      color: palette.colorProjet1,
-      marginBottom: 5,
-    },
-    duration: {
-      fontSize: 12,
-      color: '#666',
-      marginTop: 5,
-    },
-    titleContainer: {
-         width: screenWidth,
-          flexDirection: 'row',
-          alignItems: 'flex-start',
-          //justifyContent: 'space-between',
-          padding: 4,
-          marginBottom:"3%",
-          left:"1%",
-         
-          fontWeight: 'bold',
-          marginTop: -30, 
-  
-  
-      // backgroundColor: '#fff',
-      // borderBottomWidth: 1,
-      // borderBottomColor: '#ccc',
-    },
-    title: {
-      fontSize: 20,
-      fontWeight: 'bold',
-      color: '#666',  },
-  });
+  },
+  title: {
+    fontSize: screenWidth * 0.06,
+    fontWeight: 'bold',
+    color: 'black',
+    fontFamily: typography.secondary,
+    marginRight: screenWidth * 0.05,
+    marginLeft:"3%", // ajuster la marge à votre convenance
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize: screenWidth * 0.04,
+    color: '#666',
+  },
+});

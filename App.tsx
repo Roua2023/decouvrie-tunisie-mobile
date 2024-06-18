@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { StatusBar, Text, View } from 'react-native';
+import { Alert, Button, StatusBar, Text, View } from 'react-native';
 import { Provider } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { AppNavigator } from './app/navigation';
-import { store } from './app/redux/store';
+import { store, useDispatch, useSelector } from './app/redux/store';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {  requestUserPermission } from './app/utils/notificationHelper';
-import messaging from '@react-native-firebase/messaging';
+import { getFcmToken, registerListenerWithFCM } from './app/utils/notificationHelper';
+import BeaconWrapper from './app/components/beacon-wrapper';
+//import {  configureFirebaseMessaging, requestUserPermission } from './app/utils/notificationHelper';
 
 const App = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -15,26 +16,45 @@ const App = () => {
   
   const [isFirst, setIsFirst] = useState<any>(null);
 
-
+  
   const [token, setToken] = useState('');
+  const [initialRoute, setInitialRoute] = useState('');
+
+
   useEffect(() => {
-    
- requestUserPermission();
     getFcmToken();
-     
-   
+    console.log("hiiii");
+    
+
   }, []);
 
-
-const getFcmToken= async()=>{
-  const token = await AsyncStorage.getItem('fcmToken');
-
-  if(token){
-    setToken(token);
-    console.log(token);
+  useEffect(() => {
+  
+    const unsubscribe = registerListenerWithFCM();
+    return unsubscribe;
     
-  }
-}
+    
+  }, []);
+
+//   useEffect(() => {
+    
+//  requestUserPermission();
+//     getFcmToken();
+//     configureFirebaseMessaging();
+//    // configureBackgroundNotification()
+   
+//   }, []);
+
+
+// const getFcmToken= async()=>{
+//   const token = await AsyncStorage.getItem('fcmToken');
+
+//   if(token){
+//     setToken(token);
+//     console.log(token);
+    
+//   }
+// }
 
 
 
@@ -94,28 +114,54 @@ const getFcmToken= async()=>{
 
 
 
-  const initialRoute = () => {
+//   const initialRoute = () => {
 
 
-    if (isLoggedIn) return 'tabbottom';
- if(isFirst) return 'onboarding';
+//     if (isLoggedIn) return 'tabbottom';
+//  if(isFirst) return 'onboarding';
 
-    return 'tabbottom';
+//     return 'connexion';
     
     
+//   };
+//   console.log("return init",initialRoute());
+
+
+useEffect(() => {
+  const determineInitialRoute = () => {
+    if (isLoggedIn) {
+      setInitialRoute('tabbottom');
+    } else if (isFirst) {
+      setInitialRoute('onboarding');
+    } else {
+      setInitialRoute('connexion');
+    }
   };
-  console.log("return init",initialRoute());
+
+  determineInitialRoute();
+}, [isLoggedIn, isFirst]);
+
+console.log("return init", initialRoute);
   return (
-    // <Provider store={store}>
-    //   <SafeAreaView style={{ flex: 1 }}>
-    //     <StatusBar translucent />
-    //     <AppNavigator initialRoute={initialRoute} />
-    //   </SafeAreaView>
-    // </Provider>
-    <View>
-    <Text>FCM Token: {token}</Text>
-  </View>
+    <Provider store={store}>
+      <SafeAreaView style={{ flex: 1 }}>
+        <StatusBar translucent />
+        {/* <BeaconWrapper> */}
+        <AppNavigator initialRoute={"tabbottom"} />
+        {/* </BeaconWrapper> */}
+      </SafeAreaView>
+    </Provider>
+
+    
+  
   );
 };
 
 export default App;
+
+
+//   <View>
+  //   <Text>FCM Token: {token}</Text>
+
+  
+  // </View>

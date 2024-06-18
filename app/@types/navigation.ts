@@ -18,4 +18,10 @@ export type AppStackRouteList = {
   preference:undefined,
   lieux:undefined,
   tabBottom:undefined,
+  language:undefined;
+  modifierProfile:undefined;  
+  detailLieuPreference:undefined;
+  notificationparam:undefined
+
+
 };

@@ -19,7 +19,7 @@ export const styles = StyleSheet.create({
 
       submitButton: {
         width: '80%', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8,
-         backgroundColor: palette.colorProject, marginTop: "18%", alignItems: 'center', justifyContent: 'center'
+         backgroundColor: palette.colorProject, marginTop: "16%", alignItems: 'center', justifyContent: 'center'
       },
       root: {
         justifyContent: 'center',

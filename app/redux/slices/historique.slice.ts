@@ -1,12 +1,12 @@
 import {createAsyncThunk, createSlice} from '@reduxjs/toolkit';
-import { getLieuxRecomm, lieuProximityAPI } from '../sagas/requests/lieu.requests';
-import { recupererHistoriqueVisites } from '../sagas/requests/historique.requests';
+import { recupererHistoriqueVisites, scoreLIEUAPI } from '../sagas/requests/historique.requests';
 
 const initialState = {
   isLoading: false,
   error: null,
   historiques: null, 
   refresh: 0,
+  score:null,
 };
 
 
@@ -18,6 +18,19 @@ export const   recupererHistorique = createAsyncThunk(
     console.log("data from slice",response.data);
    
     return response.data;
+  }
+);
+//score
+export const handleScoreLieu = createAsyncThunk(
+  'historique/handleScoreLieu',
+  async (id :string, thunkApi) => {
+    try {
+      const response = await scoreLIEUAPI(id);
+      console.log("data from slice",response.data);
+      return response.data;
+    } catch (error:any) {
+      return thunkApi.rejectWithValue(error.message);
+    }
   }
 );
 
@@ -41,6 +54,23 @@ const historiqueSlice = createSlice({
       state.historiques = null;
       state.error = action.payload;
     },
+
+    //score
+    scoreLieuRequest(state, action) {
+      state.isLoading = true;
+      state.score = null;
+      state.error = null;
+    },
+    scoreLieuSuccess(state, action) {
+      state.isLoading = false;
+      state.score = action.payload.user;
+      state.error = null;
+    },
+    scoreLieuFailure(state, action) {
+      state.isLoading = false;
+      state.score = null;
+      state.error = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -50,6 +80,11 @@ const historiqueSlice = createSlice({
         state.historiques = action.payload;
         state.error = null;
       });
+      builder.addCase(handleScoreLieu.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.score = action.payload;
+        state.error = null;
+      });
   },
 });
 
@@ -57,7 +92,10 @@ export const {
  
     recupererHistoriqueRequest, 
     recupererHistoriqueSuccess, 
-    recupererHistoriqueFailure 
+    recupererHistoriqueFailure ,
+    scoreLieuRequest,
+  scoreLieuSuccess,
+  scoreLieuFailure,
 } = historiqueSlice.actions;
 
 export default historiqueSlice.reducer;

@@ -30,6 +30,15 @@ import Preference from '../screens/preferences-screen';
 import TabBottomNavigator from './maintab-navigator';
 import LieuxRecommendes from '../components/lieuxrecommandés';
 import ConnexionScreen from '../screens/connexion-screen';
+import VerifyEmailScreen from '../screens/verify-email-screen';
+import SuccessForgetPasswordScreen from '../screens/success-forget-password-screen';
+import SuccessVerificationScreen from '../screens/success-verification-screen';
+import CreateNewPasswordScreen from '../screens/create-new-password-screen';
+import ModifierProfile from '../screens/modifier-profile-screen';
+import Language from '../screens/language-section';
+import NotificationSettingsPage from '../screens/notificationparam';
+import DetailLieuPreferenceScreen from '../screens/detail-lieu-prefernce-screen';
+import ChangerPasswordScreen from '../screens/changer-password-screen';
 
 interface NavigationProps extends Partial<React.ComponentProps<typeof NavigationContainer>> {}
 
@@ -47,13 +56,13 @@ export const AppNavigator = ({ initialRoute }:any) => {
 
     <NavigationContainer>
   <AppStack.Navigator initialRouteName={initialRoute} screenOptions={{ headerShown: false }}>
-    {initialRoute() === 'onboarding' ? (
+    {initialRoute === 'onboarding' ? (
       <React.Fragment>
         <AppStack.Screen name="onboarding" component={OnboardingScreen} />
         <AppStack.Screen name="inscription" component={InscriptionScreen} />
         <AppStack.Screen name="connexion" component={Connexion} />
       </React.Fragment>
-    ) : initialRoute() === 'tabbottom' ? (
+    ) : initialRoute === 'tabbottom' ? (
       <React.Fragment>
         <AppStack.Screen name="tabbottom" component={TabBottomNavigator} />
         <AppStack.Screen name="inscription" component={InscriptionScreen} />
@@ -66,6 +75,28 @@ export const AppNavigator = ({ initialRoute }:any) => {
         <AppStack.Screen name="detailsexpo" component={DetailsExpoScreen} />
         <AppStack.Screen name="player" component={DescPlayer} />
         <AppStack.Screen name="Home" component={HomeScreen}  />
+
+        <AppStack.Screen name="verifyEmail" component={VerifyEmailScreen} />
+        <AppStack.Screen name="successForgetPassword" component={SuccessForgetPasswordScreen} />
+        <AppStack.Screen name="successVerification" component={SuccessVerificationScreen} />
+        {/* <AppStack.Screen name="createNewPassword" component={CreateNewPasswordScreen} /> */}
+
+
+        
+        <AppStack.Screen name="detailsLieu" component={DetailsLieuScreen} />
+         <AppStack.Screen name="language" component={Language} />
+        <AppStack.Screen name="modifierProfile" component={ModifierProfile} />
+        <AppStack.Screen name="mapPlaceProximity" component={MapPlaceProximityScreen} />
+        <AppStack.Screen name="notificationparam" component={NotificationSettingsPage} />
+
+
+        <AppStack.Screen name="detailLieuPreference" component={DetailLieuPreferenceScreen} />
+        <AppStack.Screen name="itineraire" component={ItineraireScreen} />
+        <AppStack.Screen name="createNewPassword" component={CreateNewPasswordScreen} />
+        <AppStack.Screen name="changerPassword" component={ChangerPasswordScreen} />
+        
+
+
       </React.Fragment>
     ) 
     : (
@@ -73,9 +104,14 @@ export const AppNavigator = ({ initialRoute }:any) => {
       <AppStack.Screen name="connexion" component={ConnexionScreen} />
       <AppStack.Screen name="inscription" component={InscriptionScreen} />
       <AppStack.Screen name="preference" component={Preference} />
-      <AppStack.Screen name="tabbottom" component={TabBottomNavigator} />
-
-
+      {/* <AppStack.Screen name="tabbottom" component={TabBottomNavigator} /> */}
+      <AppStack.Screen name="verifyEmail" component={VerifyEmailScreen} />
+        <AppStack.Screen name="successForgetPassword" component={SuccessForgetPasswordScreen} />
+        <AppStack.Screen name="successVerification" component={SuccessVerificationScreen} />
+        {/* <AppStack.Screen name="createNewPassword" component={CreateNewPasswordScreen} /> */}
+        {/* <AppStack.Screen name="modifierProfile" component={ModifierProfile} /> */}
+        {/* <AppStack.Screen name="changerPassword" component={ChangerPasswordScreen} /> */}
+        
       </React.Fragment>
 
     )}

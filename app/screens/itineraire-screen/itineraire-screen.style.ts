@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import {StyleSheet, Dimensions} from 'react-native';
 
 export const screenWidth = Dimensions.get('screen').width;
@@ -8,7 +7,7 @@ export const styles = StyleSheet.create({
 
       map: {
         width: Dimensions.get("screen").width,
-        height: Dimensions.get("screen").height ,
+        height: Dimensions.get("screen").height -73,
         // borderRadius: 50,
         // overflow: 'hidden',
       },

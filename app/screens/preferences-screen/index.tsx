@@ -60,14 +60,15 @@ const route= useRoute();
 
   const handleCategoryPress = (category: any) => {
     animateScale();
-    const isSelected = selectedCategories.some((c: any) => c.id === category.id);
+    const isSelected = selectedCategories.includes(category.id);
     if (isSelected) {
-        setSelectedCategories(selectedCategories.filter((c: any) => c.id !== category.id));
+        setSelectedCategories(selectedCategories.filter((id: any) => id !== category.id));
     } else {
-        setSelectedCategories([...selectedCategories, category]);
+        setSelectedCategories([...selectedCategories, category.id]);
     }
     console.log("Catégories à enregistrer", selectedCategories);
 };
+
 
   const handleSubmit = async () => {
     // console.log("visiteur a enregistrer**************",   data.nom, 

@@ -1,128 +1,131 @@
-import React, { useState, useEffect } from 'react';
-import { Text, View, TouchableOpacity, Animated, Easing, FlatList, Image } from 'react-native';
-import { palette } from '../../theme/palette';
-import { styles } from './categorieslieux.style';
-import { useNavigation } from '@react-navigation/native';
-import { recupererListeCategories } from '../../redux/slices/categorie.slice';
+import React, { useEffect, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import { useDispatch, useSelector } from '../../redux/store';
+import { recupererListeCategories } from '../../redux/slices/categorie.slice';
+import { translate, translateText } from '../../i18n';
+import { styles } from './categorieslieux.style';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { palette } from '../../theme/palette';
 
-const CategoriesList = () => {
-    const [selectedCategories, setSelectedCategories] = useState<any>([]);
-    const [fadeAnim] = useState(new Animated.Value(0));
-    const [scaleAnim] = useState(new Animated.Value(1));
-    const navigation = useNavigation<any>();
-    const categories = useSelector((state) => state.categorie.categories); // Récupérer les catégories depuis le store Redux
-    const dispatch = useDispatch();
+// Interface pour la catégorie
+interface Category {
+  id: string;
+  image: string;
+  nom: string;
+}
 
-    useEffect(() => {
-        Animated.timing(fadeAnim, {
-            toValue: 1,
-            duration: 1000,
-            easing: Easing.ease,
-            useNativeDriver: true,
-        }).start();
-        
-        // Appeler le thunk pour récupérer les catégories
-        dispatch(recupererListeCategories());
-    }, [fadeAnim, dispatch]);
+interface RootState {
+  categorie: {
+    categories: Category[] | null;
+  };
+}
 
-    const animateScale = () => {
-        Animated.sequence([
-            Animated.timing(scaleAnim, {
-                toValue: 1.1,
-                duration: 200,
-                easing: Easing.ease,
-                useNativeDriver: true,
-            }),
-            Animated.timing(scaleAnim, {
-                toValue: 1,
-                duration: 200,
-                easing: Easing.ease,
-                useNativeDriver: true,
-            }),
-        ]).start();
-    };
+const CategoriesList = ({ onCategorySelect }: { onCategorySelect: (id: string | null) => void }) => {
+  const scrollRef = useRef<ScrollView>(null);
+  const itemRef = useRef<TouchableOpacity[] | null[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const dispatch = useDispatch();
+  const categories = useSelector((state: RootState) => state.categorie.categories);
+console.log('categorie lieu',categories)
+  useEffect(() => {
+    dispatch(recupererListeCategories());
+  }, [dispatch]);
 
-    const handleCategoryPress = (category: any) => {
-        animateScale();
-        const isSelected = selectedCategories.includes(category.nom);
-        if (isSelected) {
-            setSelectedCategories(selectedCategories.filter((c: any) => c !== category.nom));
-        } else {
-            setSelectedCategories([...selectedCategories, category.nom]);
+  // État local pour stocker les catégories traduites
+  const [translatedCategories, setTranslatedCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    const translateCategories = async () => {
+      if (categories) {
+        const translatedCategories: Category[] = [];
+        for (const category of categories) {
+          let translatedName = category.nom; // Nom de la catégorie par défaut
+  
+          try {
+            translatedName = await translateText(category.nom);
+          } catch (error) {
+            console.error('Error translating category:', error);
+          }
+  
+          translatedCategories.push({ ...category, nom: translatedName });
         }
-        console.log("categories a enregistrer", selectedCategories);
+        setTranslatedCategories(translatedCategories);
+      }
     };
+    translateCategories();
+  }, [categories]);
+  
 
-    return (
-        <View style={{ flex: 1 }}>
-            <View style={{ justifyContent: 'center', alignItems: 'center', top: "8%" }}>
-                <Text style={{
-                    fontWeight: "600",
-                    fontSize: 24,
-                    color: palette.black,
-                    paddingVertical: 2,
-                    marginLeft: "6%",
-                    textAlign: 'center',
-                }}>
-                    Personnalisez votre expérience en sélectionnant vos préférences
-                </Text>
-            </View>
+  const handleSelectCategory = (index: number, id: string | null) => {
+    setActiveIndex(index);
+    onCategorySelect(id);
+  };
 
-            <Animated.View style={[{ opacity: fadeAnim }]}>
-                <FlatList
-                    style={{ paddingVertical: 5, top: "25%" }}
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ paddingHorizontal: 12 }}
-                    data={categories} // Utiliser les catégories récupérées depuis le store Redux
-                    keyExtractor={(item, idx) => item._id}
-                    renderItem={({ item }) => (
-                        <TouchableOpacity
-                            style={[
-                                { flexDirection: "row", justifyContent: "center", alignItems: "center" },
-                                {
-                                    width: 100, height: 100, borderRadius: 20, marginHorizontal: 8, marginVertical: 20,
-                                    backgroundColor: palette.lighterGrey,
-                                    transform: [{ scale: scaleAnim }],
-                                },
-                                selectedCategories.includes(item.nom) && styles.selectedCategory,
-                            ]}
-                            onPress={() => handleCategoryPress(item)}
-                        >
-                            <View
-                                style={{
-                                    alignItems: 'center',
-                                    width: 70, height: 70,
-                                    justifyContent: 'center', borderRadius: 15,
-                                }}
-                            >
-                                <Image source={{ uri: item.image }} style={{ width: 40, height: 30 }} />
-                                <Text style={{ fontSize: 15, color: palette.colorProjet1, fontFamily: 'raleway', textAlign: "center" }}>{item.nom}</Text>
-                            </View>
-                        </TouchableOpacity>
-                    )}
-                    numColumns={3}
-                />
-            </Animated.View>
+ 
 
-            <View style={{ alignItems: 'center', marginTop: "35%" }}>
-                <TouchableOpacity
-                    style={styles.logoutButton}
-                    // onPress={saveSelectedCategories}
-                >
-                    <Text style={styles.logoutButtonText}>Valider</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    onPressIn={() => navigation.navigate("connexion")}
-                    style={{ alignSelf: "center" }}
-                    activeOpacity={0.6}
-                >
-                    <Text style={styles.link}>Passer</Text>
-                </TouchableOpacity>
-            </View>
-        </View>
-    );
+  return (
+    <View style={styles.view}>
+      <Text style={styles.title}>{translate('categoriesLieu')}</Text>
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{
+          gap: 20,
+          paddingVertical: 10,
+          marginBottom: 10,
+        }}
+      >
+        <TouchableOpacity
+          key={-1}
+          ref={(el) => itemRef.current[0] = el}
+          onPress={() => handleSelectCategory(0, null)}          
+          style={
+            activeIndex === 0
+              ? styles.categoryBtnActive
+              : styles.categoryBtn
+          }
+        >
+          <MaterialIcons  name="select-all" size={20} style={{color: palette.black}}/>
+          <Text
+            style={
+              activeIndex === 0
+                ? styles.categoryBtnTxtActive
+                : styles.categoryBtnTxt
+            }
+          >
+            {translate('tous')}
+          </Text>
+        </TouchableOpacity>
+        {translatedCategories.map((item, index) => (
+          <TouchableOpacity
+            key={index}
+            ref={(el) => itemRef.current[index + 1] = el}
+            onPress={() => handleSelectCategory(index + 1, item.id)}
+            style={
+              activeIndex === index + 1
+                ? styles.categoryBtnActive
+                : styles.categoryBtn
+            }
+          >
+            <Image
+              source={{ uri: item.image }}
+              style={{ width: 20, height: 20 }}
+            />
+            <Text
+              style={
+                activeIndex === index + 1
+                  ? styles.categoryBtnTxtActive
+                  : styles.categoryBtnTxt
+              }
+            >
+            {item.nom}    
+  </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>
+  );
 };
 
 export default CategoriesList;

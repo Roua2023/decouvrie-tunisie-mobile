@@ -318,17 +318,11 @@ const InscriptionScreen: FC = () => {
                       disabled={!values.email || !values.password || !values.nom || !values.prenom || !values.confirmpass || values.password !== values.confirmpass }
                       activeOpacity={0.6}
                     >
-                      {isLoading ? (
-                        <View style={styles.root}>
-                          <StatusBar hidden />
-                          <ActivityIndicator animating={true} size="large" color="white" />
-                          <Text>connexion...</Text>
-                        </View>
-                      ) : (
+                   
                         <Text style={styles.textButton}>
                           Créer
                         </Text>
-                      )}
+                    
                     </TouchableOpacity>
                   </>
                 )}

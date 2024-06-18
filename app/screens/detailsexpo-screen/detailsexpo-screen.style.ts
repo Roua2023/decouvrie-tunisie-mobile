@@ -27,13 +27,31 @@ flexDirection:'column',
 },
 
 bottomContainer:{
-   borderTopColor:'black',
+   borderTopColor:palette.colorProject,
    borderTopWidth:1,
    width:screenWidth,
    alignItems:'center',
    paddingVertical:15,
+   top:"3%",
 
 },
+
+
+desciptionContainer:{
+   // borderTopColor:palette.colorProject,
+   // borderTopWidth:1,
+   // width:screenWidth,
+   alignItems:'flex-end',
+   // paddingVertical:15,
+   // left:-30,
+   right:-30,
+   top:"-5%",
+
+},
+
+
+
+
 bottomControls:{
   
    flexDirection:'row',
@@ -44,7 +62,7 @@ bottomControls:{
 
 artworkWrapper:{
    width:"95%",
-   height:"66%",
+   height:"70%",
 alignItems:'center',
    marginBottom:25,
    top:"2%",
@@ -66,7 +84,57 @@ artworkimage:{
    
 },
 
+modalOverlay: {
+   flex: 1,
+   justifyContent: 'center',
+   alignItems: 'center',
+   backgroundColor: 'rgba(0, 0, 0, 0.5)',
+   
+ },
+ modalContent: {
+   width: '90%',
+   backgroundColor: 'white',
+   borderRadius: 10,
+   padding: 20,
+   alignItems: 'center',
 
+   shadowColor:palette.lightOrange,
+
+   shadowOffset:{
+       width:5,
+       height:5,
+   },
+   shadowOpacity:0.7,
+   shadowRadius:10,
+   elevation:15
+ },
+ descriptionContainer: {
+   maxHeight: 250,
+ },
+ descriptionText: {
+   fontSize: 16,
+   color: '#000',
+ },
+ closeButton: {
+   marginTop: 20,
+ },
+
+// descriptionContainer: {
+//    marginVertical: 10,
+//    maxHeight: 200, // Limite la hauteur maximale pour permettre le défilement
+//  },
+//  descriptionPreview: {
+//    marginVertical: 10,
+//  },
+//  descriptionText: {
+//    fontSize: 16,
+//    color: '#000',
+//  },
+//  expandButton: {
+//    fontSize: 16,
+//    color: palette.colorProjet1,
+//  alignSelf:'flex-end'
+//  },
 titleexpo:{
    fontSize:18,
    fontWeight:'600',
@@ -84,7 +152,7 @@ categ:{
 progressContainer:{
    width:350,
    height:40,
-   marginTop:25,
+   marginTop:"-6%",
    flexDirection:'row',
 },
 
@@ -102,7 +170,7 @@ descControls:{
    width:'60%',
    flexDirection:'row',
    justifyContent:'space-between',
-   marginTop:"1%",
+   marginTop:"-4%",
 },
 
     // container: {

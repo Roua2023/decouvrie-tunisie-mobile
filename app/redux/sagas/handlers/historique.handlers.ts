@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { put, call } from 'redux-saga/effects';
-import { recupererHistoriqueVisites } from '../requests/historique.requests';
-import { recupererHistoriqueFailure, recupererHistoriqueSuccess } from '../../slices/historique.slice';
+import { recupererHistoriqueVisites, scoreLIEUAPI } from '../requests/historique.requests';
+import { recupererHistoriqueFailure, recupererHistoriqueSuccess, scoreLieuFailure, scoreLieuSuccess } from '../../slices/historique.slice';
 
 
 
@@ -21,3 +21,24 @@ import { recupererHistoriqueFailure, recupererHistoriqueSuccess } from '../../sl
     }
   }
 
+
+// Generator function to handle the scoreLieu action
+export function* handleScoreLieu(action: any): Generator<any, any, any> {
+  try {
+    // Call the API with the provided id
+    const response = yield call(scoreLIEUAPI, action.payload.id);
+
+    // Check the response status
+    if (response.status === 200) {
+      // Dispatch success action with response data
+      yield put(scoreLieuSuccess(response.data));
+      // Dispatch other actions if necessary
+    } else {
+      // Dispatch failure action with a custom error message
+      yield put(scoreLieuFailure('Échec de la modification de score'));
+    }
+  } catch (error: any) {
+    // Handle errors by dispatching a failure action with the error message
+    yield put(scoreLieuFailure(error.message));
+  }
+}

@@ -11,7 +11,8 @@ import expoCodeSlice from './slices/exposCode.slice';
 import historiqueSlice from './slices/historique.slice';
 import audioSlice from './slices/audio.slice';
 import categorieSlice from './slices/categorie.slice';
-
+import Notifslice from './slices/notif.slice';
+import horaireByLieuIdSlice from './slices/horaireByLieuId.slice';
 const rootPersistConfig = {
   key: 'root',
   storage: AsyncStorage,
@@ -30,6 +31,8 @@ const rootReducer = combineReducers({
   historique:historiqueSlice,
   audioexpo:audioSlice,
   categorie:categorieSlice,
+  notif:Notifslice,
+  horaireByLieuId:horaireByLieuIdSlice,
 
 });
 

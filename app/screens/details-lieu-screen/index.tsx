@@ -1,4 +1,4 @@
-import React, {FC} from 'react';
+import React, {FC, useEffect, useState} from 'react';
 import {
   View, 
   Text,
@@ -7,20 +7,263 @@ import {
   ScrollView,
   TouchableOpacity,
   ImageBackground,
+  Button,
+  Modal,
+  BackHandler,
 } from 'react-native';
-import {translate} from '../../i18n';
+import {translate, translateText} from '../../i18n';
 import {styles} from './details-lieu-screen.style';
 import { palette } from '../../theme/palette';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useDispatch, useSelector } from '../../redux/store';
+import { handleHoraireByLieuId } from '../../redux/slices/horaireByLieuId.slice';
+import AntDesign from 'react-native-vector-icons/AntDesign';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import StarRating from 'react-native-star-rating';
+import Slider from '@react-native-community/slider';
+import { handleLieuById } from '../../redux/slices/lieu.slice';
+import { handleCategireLieuById } from '../../redux/slices/categorie.slice';
+import TrackPlayer, { Capability, useProgress } from 'react-native-track-player';
+import { handleScoreLieu } from '../../redux/slices/historique.slice';
 
 const DetailsLieuScreen: FC = () => {
+  const navigation = useNavigation<any>();
+  const route = useRoute();
+  const progress = useProgress();
+  const {placeVisite,urlAudio}:any = route.params;
+
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlayerSetup, setIsPlayerSetup] = useState(false);
+  const [score, setScore] = useState(false);
+  console.log('route',placeVisite,urlAudio);
+  const dispatch = useDispatch();
+  const place = placeVisite;
+  console.log('hhhhhhhhhhhhhhhplace',place);
+
+  const horaire = useSelector((state: any) => state.horaireByLieuId.horaires);
+  const categorieLieu = useSelector((state: any) => state.categorie.categorieLieu);
+  console.log("categ lieu",categorieLieu);
+  
+  const [isModalVisible, setModalVisible] = useState(false);
+  const [rating, setRating] = useState(0);
+ 
+
+  // Déterminer le jour actuel
+  const jours = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+  const jourActuel = jours[new Date().getDay()];
+
+  // Trouver l'horaire correspondant au jour actuel
+  const horaireActuel = horaire && horaire.find((horaireJour:any) => horaireJour.idJour === jourActuel);
+
+  useEffect(()=>{
+    const sendDataToBackend = async (dispatch: any) => {
+      const response = await dispatch(handleLieuById(placeVisite));
+      return response;
+  
+    };
+
+
+    
+    const sendHoraireToBackend = async (dispatch: any) => {
+      const response = await dispatch(handleHoraireByLieuId(place && place.id));
+      return response;
+    };
+
+    const sendCategorieToBackend = async (dispatch: any) => {
+      const response = await dispatch(handleCategireLieuById(place && place.categorieId));
+      return response;
+    };
+
+    sendDataToBackend(dispatch);
+    sendCategorieToBackend(dispatch);
+    sendHoraireToBackend(dispatch);
+
+   },[dispatch,placeVisite]);
+
+//
+
+
+useEffect(()=>{
+  const recupererScorelieu = async (dispatch: any) => {
+    const response = await dispatch(handleScoreLieu(placeVisite.id));
+    if(response.payload){
+
+      setScore(response.payload);
+      console.log("score-----------",response.payload);
+      
+      return response;
+
+    }
+   
+  };
+
+  recupererScorelieu(dispatch);
+  
+
+ },[dispatch]);
+
+   const getEvaluationText = (rating: number): string => {
+        switch (rating) {
+          case 1:
+            return 'Mauvais';
+          case 2:
+            return 'Médiocre';
+          case 3:
+            return 'Moyen';
+          case 4:
+            return 'Bien';
+          case 5:
+            return 'Excellent';
+          default:
+            return '';
+        }
+      };
+
+
+  
+      const [translatedName, setTranslatedName] = useState(''); // Utilisez useState pour stocker la traduction du nom du lieu
+      const [translatedDescription, setTranslatedDescription] = useState(''); // Utilisez useState pour stocker la traduction du nom du lieu
+      const [translatedCategorie, setTranslatedCategorie] = useState(''); // Utilisez useState pour stocker la traduction du nom du lieu
+      const [translatedDay, setTranslatedDay] = useState(''); // Utilisez useState pour stocker la traduction du nom du lieu
+  
+      // Utilisez useEffect pour traduire le nom du lieu lorsque le composant est monté
+     // Utilisez useEffect pour traduire les données du lieu lorsque le lieu est récupéré
+  useEffect(() => {
+    if (place) {
+      const fetchTranslatedName = async () => {
+        const translationName = await translateText(place.nom);
+        setTranslatedName(translationName);
+      };
+  
+      const fetchTranslatedDescription = async () => {
+        const translationDescription = await translateText(place.description);
+        setTranslatedDescription(translationDescription);
+      };
+  
+      const fetchTranslatedCategorie = async () => {
+        const translationCategorie = await translateText(categorieLieu.nom);
+        setTranslatedCategorie(translationCategorie);
+      };
+  
+      const fetchTranslatedDay = async () => {
+        const translationDay = await translateText(horaireActuel.idJour);
+        setTranslatedDay(translationDay);
+      };
+  
+      fetchTranslatedName();
+      fetchTranslatedDescription();
+      fetchTranslatedCategorie();
+      fetchTranslatedDay();
+    }
+  }, [place, categorieLieu, horaireActuel]);
+
+  function goBackToLogin() {
+    try {
+      navigation.goBack();
+      console.log("You wanna go back for sure?");
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  
+  function goToForgotPassword() {
+    try {
+      navigation.navigate("itineraire");
+    } catch (error) {
+      console.log(error);
+    }
+    }
+
+//traitement pour audio 
+
+useEffect(() => {
+  if (urlAudio) {
+    setupPlayer(urlAudio);
+  }
+
+  const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
+    handleBackPress();
+    return true;
+  });
+
+  return () => {
+    backHandler.remove();
+  };
+}, [urlAudio]);
+
+const setupPlayer = async (url: string) => {
+  try {
+    await TrackPlayer.setupPlayer({});
+    await TrackPlayer.updateOptions({
+      capabilities: [
+        Capability.Play,
+        Capability.Pause,
+        Capability.SkipToNext,
+        Capability.SkipToPrevious,
+        Capability.Stop,
+      ],
+      compactCapabilities: [
+        Capability.Play,
+        Capability.Pause,
+        Capability.SkipToNext,
+        Capability.SkipToPrevious,
+        Capability.Stop,
+      ],
+    });
+    await TrackPlayer.add({
+      url: url,
+      title: placeVisite.nom,
+      artist: 'Narrator',
+      artwork: 'https://i1.sndcdn.com/artworks-000305435429-2s5v3z-t500x500.jpg',
+      duration: 150,
+    });
+    setIsPlayerSetup(true);
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+const handleBackPress = async () => {
+  if (isPlayerSetup) {
+    await TrackPlayer.pause();
+    await TrackPlayer.seekTo(0);
+    await TrackPlayer.stop();
+    await TrackPlayer.reset();
+    setIsPlayerSetup(false);
+  }
+  navigation.goBack();
+};
+
+const togglePlayBack = async () => {
+  if (!isPlayerSetup) return;
+  if (isPlaying) {
+    await TrackPlayer.pause();
+  } else {
+    await TrackPlayer.play();
+  }
+  setIsPlaying(!isPlaying);
+};
+
+const seekForward = async () => {
+  if (!isPlayerSetup) return;
+  await TrackPlayer.seekTo(progress.position + 5);
+};
+
+const seekBackward = async () => {
+  if (!isPlayerSetup) return;
+  await TrackPlayer.seekTo(progress.position - 5);
+};
+//fin
+
+
   return (
     <>
     <ScrollView>
       <ImageBackground
-        source={require("../../../assets/images/img1.jpeg")}
-        style={{ width: "100%", height: 500 }}
+              source={{ uri: place.imagelieu }}
+              style={{ width: "100%", height: 500 }}
       >
         <SafeAreaView>
           <View
@@ -42,6 +285,8 @@ const DetailsLieuScreen: FC = () => {
                 top:15,
                 left:10,
               }}
+              onPress={goBackToLogin}
+
             >
               <Ionicons
                 name="chevron-back"
@@ -59,7 +304,7 @@ const DetailsLieuScreen: FC = () => {
               <TouchableOpacity
                 style={{
                   backgroundColor: palette.white,
-                  width: 10 * 4,
+                  width: 40 * 4,
                   height: 10 * 4,
                   borderRadius: 10 * 2,
                   justifyContent: "center",
@@ -68,11 +313,27 @@ const DetailsLieuScreen: FC = () => {
                   right:10,
                 }}
               >
-                <Ionicons
+                {/* <Ionicons
                   name="heart-outline"
-                  color={palette.colorProjet1}
+                  color={palette.colorProjetOrange}
                   size={10 * 3}
-                />
+                /> */}
+                 <View style={[{marginLeft:15}, styles.facility]}>
+                  {/* <MaterialIcons name='category' size={20} color={palette.colorProjetOrange} /> */}
+                  <Image
+                      // source={require("../../../assets/images/dubai.jpg")}
+                      source={{ uri: categorieLieu && categorieLieu.image }}
+                      style={{
+                        width: "20%",
+                        height: "100%",
+                        borderRadius: 10,
+                      }}
+                    />
+                  <Text style={{color: palette.colorProjet1,paddingLeft:8,fontWeight:'600'}}>
+                    {translatedCategorie || categorieLieu && categorieLieu.nom}
+                    </Text>
+              </View>
+
               </TouchableOpacity>
               <View>
                 {/* {tour.images.map((gallery, index) => ( */}
@@ -88,8 +349,9 @@ const DetailsLieuScreen: FC = () => {
                     key={1}
                   >
                     <Image
-                      source={require("../../../assets/images/img2.jpeg")}
-                      style={{
+              // source={{ uri: place.imagelieu }}
+              source={require("../../../assets/images/dame.jpg")}
+              style={{
                         width: "100%",
                         height: "100%",
                         borderRadius: 10,
@@ -103,6 +365,7 @@ const DetailsLieuScreen: FC = () => {
           </View>
         </SafeAreaView>
       </ImageBackground>
+      
       <View
         style={{
           backgroundColor: palette.white,
@@ -121,7 +384,7 @@ const DetailsLieuScreen: FC = () => {
               color: palette.black,
             }}
           >
-           Musée Bardoo
+           {translatedName || place.nom}
           </Text>
           <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
             <Text
@@ -131,31 +394,76 @@ const DetailsLieuScreen: FC = () => {
                 color: palette.black,
               }}
             >
-              TND 83
+              TND {place.tarif}
             </Text>
-            <Text style={{color:palette.grey}}>/personne</Text>
+            <Text style={{color:palette.grey}}>/{translate('personne')}</Text>
           </View>
         </View>
         <View style={{ marginVertical: 10 * 2 }}>
-          <View style={{ flexDirection: "row", marginBottom: 10 * 2 }}>
+          <View style={{ flexDirection: "row", marginBottom: 0 * 2 }}>
             <TouchableOpacity
               style={{ paddingVertical: 10, marginRight: 10 * 2 }}
             >
-              <Text
-                style={{
-                  color: palette.colorProjet1,
-                  fontWeight: "bold",
-                  fontSize: 10 * 1.7,
-                }}
-              >
-                Overview
-              </Text>
+
+
+
+
+             
+<View>
+<View>
+          <Slider
+            style={styles.progressContainer}
+            value={progress.position}
+            minimumValue={0}
+            maximumValue={progress.duration}
+            thumbTintColor={palette.colorProjet1}
+            minimumTrackTintColor={palette.colorProjet1}
+            maximumTrackTintColor="black"
+            onSlidingComplete={async (value) => {
+              if (isPlayerSetup) await TrackPlayer.seekTo(value);
+            }}
+          />
+          <View style={styles.progressLabelContainer}>
+            <Text style={styles.progressLabelTxt}>{progress.position.toFixed(0)}</Text>
+            <Text style={styles.progressLabelTxt}>{progress.duration.toFixed(0)}</Text>
+          </View>
+        </View>
+        </View>
+        <View style={styles.descControls}>
+          <TouchableOpacity onPress={seekBackward}>
+            <Ionicons
+              name="play-skip-back-outline"
+              size={35}
+              color={palette.colorProjet1}
+              style={{ marginTop: 25 }}
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={togglePlayBack}>
+            <Ionicons
+              name={isPlaying ? 'pause-circle' : 'play-circle'}
+              size={75}
+              color={palette.colorProjet1}
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={seekForward}>
+            <Ionicons
+              name="play-skip-forward-outline"
+              size={35}
+              color={palette.colorProjet1}
+              style={{ marginTop: 25 }}
+            />
+          </TouchableOpacity>
+        </View>
+
+
             </TouchableOpacity>
-            <TouchableOpacity
+            {/* <TouchableOpacity
               style={{ paddingVertical: 10, marginRight: 10 * 2 }}
             >
-              <Text style={{color:palette.grey}}>Reviews</Text>
-            </TouchableOpacity>
+              <Text style={{color:palette.grey}}>{translate('scores')}</Text>
+            </TouchableOpacity> */}
           </View>
           <View style={{ marginBottom: 10 * 2, flexDirection: "row" }}>
             <View style={{ flexDirection: "row" }}>
@@ -178,6 +486,9 @@ const DetailsLieuScreen: FC = () => {
                 color={palette.colorProjet1}
               />
             </View>
+            
+            
+
 
               <View style={{ marginRight: 10 * 2 }}>
                 <Text
@@ -188,11 +499,18 @@ const DetailsLieuScreen: FC = () => {
                     color: palette.grey,
                   }}
                 >
-                  durée
+                  
+                  {translatedDay || horaireActuel && horaireActuel.idJour}
                 </Text>
+                {horaireActuel.heureOuverture && horaireActuel.heureFermuture ? (
                 <Text style={{ fontSize: 10 * 1.6, fontWeight: "700", color: palette.black }}>
-                3 hours
+                  {horaireActuel && horaireActuel.heureOuverture} {translate('pm')} - { horaireActuel && horaireActuel.heureFermuture} {translate('am')}
                 </Text>
+                ): (
+                  <Text style={{ fontSize: 10 * 1.6, fontWeight: "700", color: palette.black }}>
+                    {translate('fermer')}
+                  </Text>
+                )}
               </View>
             </View>
             <View style={{ flexDirection: "row" }}>
@@ -225,17 +543,17 @@ const DetailsLieuScreen: FC = () => {
                     color: palette.grey,
                   }}
                 >
-                  Note
+                  {translate('scores')}
                 </Text>
                 <Text style={{ fontSize: 10 * 1.6, fontWeight: "700", color: palette.black }}>
-                3.5 sur 5
+                {/* {place.tarif} {translate('sur')} 5 */} Excellent
                 </Text>
               </View>
             </View>
           </View>
           <View>
             <Text style={{ color: palette.grey }}>
-            Le musée national du Bardo est un musée de Tunis, capitale de la Tunisie, situé dans la banlieue du Bardo. C'est l'un des plus importants musées du bassin méditerranéen et le second musée du continent africain après le musée égyptien du Caire par la richesse de ses collections.
+            {translatedDescription || place.description}
             </Text>
           </View>
         </View>
@@ -245,6 +563,7 @@ const DetailsLieuScreen: FC = () => {
       style={{ position: "absolute", bottom: 10 * 2, width: "100%" }}
     >
       <TouchableOpacity
+        onPress={() => setModalVisible(true)}
         style={{
           backgroundColor: palette.colorProject,
           padding: 10 * 1.5,
@@ -253,24 +572,43 @@ const DetailsLieuScreen: FC = () => {
           flexDirection: "row",
           justifyContent: "center",
         }}
+
       >
         <Text
           style={{
             color: palette.white,
             fontSize: 10 * 2,
             fontWeight: "bold",
-            marginRight: 10 * 7,
-            marginLeft: 10 * 7,
+            marginRight: 7 * 7,
+            marginLeft: 7 * 7,
           }}
         >
-          Direction
+          {translate('terminer')}
         </Text>
-        <FontAwesome5
-          name="directions"
+        {/* <MaterialIcons
+          name="terminal"
           size={10 * 3}
           color={palette.white}
-        />
+        /> */}
       </TouchableOpacity>
+      <Modal visible={isModalVisible} animationType="slide" transparent>
+         <View style={styles.centeredView}>
+          <View style={styles.modalContent}>
+             <Text style={styles.title}>{translate('model')}</Text>
+             <StarRating
+              disabled={false}
+              maxStars={5}
+              rating={rating}
+              selectedStar={(rating) => setRating(rating)}
+              fullStarColor={'gold'}
+              starSize={40}
+              animation="rotate"
+            />
+            <Text style={styles.evaluationText}>{getEvaluationText(rating)}</Text>
+            <Button title={translate('quitter') || 'Quitter'}  onPress={() => setModalVisible(false)} color={palette.colorProject}/>
+            </View>
+        </View>
+      </Modal>
     </View>
   </>
   );

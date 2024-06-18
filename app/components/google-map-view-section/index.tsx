@@ -1,35 +1,60 @@
 import React, { FC, useEffect, useRef, useState } from 'react';
 import { Text, View, TouchableOpacity, Image } from 'react-native';
-import MapView, { Marker, Circle } from 'react-native-maps'; // Importez Circle depuis react-native-maps
+import MapView, { Marker, Polygon } from 'react-native-maps';
 import { palette } from '../../theme/palette';
 import Geolocation from '@react-native-community/geolocation';
-import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import { handleLieuProximity } from '../../redux/slices/lieu.slice';
-import { useDispatch, useSelector } from 'react-redux';
-import { styles } from './google-map-view-section.style'; 
+import { useDispatch, useSelector } from '../../redux/store';
+import { styles } from './google-map-view-section.style';
+import { translate, translateText } from '../../i18n';
 
-const GoogleMapView: FC = () => {
+// Function to calculate the coordinates of the rectangle
+const calculateRectangleCoordinates = (lat: number, lng: number) => {
+    const marge = 0.05; // Adjustment for 1km
+    const topLeft = { latitude: lat - marge, longitude: lng + marge };
+    const topRight = { latitude: lat + marge, longitude: lng + marge };
+    const bottomLeft = { latitude: lat + marge, longitude: lng - marge };
+    const bottomRight = { latitude: lat - marge, longitude: lng - marge };
+    console.log('rectangle', [topLeft, topRight, bottomLeft, bottomRight]);
+    return [topLeft, topRight, bottomLeft, bottomRight];
+};
+
+// Function to send data to the backend
+const sendDataToBackend = async (coords: any, dispatch: any) => {
+    const [topLeft, topRight, bottomRight, bottomLeft] = coords;
+    const data = {
+        topLeft: { latitude: topLeft.latitude, longitude: topLeft.longitude },
+        bottomRight: { latitude: bottomRight.latitude, longitude: bottomRight.longitude }
+    };
+
+    console.log('Data to be sent:', data);
+    const response = await dispatch(handleLieuProximity(data));
+    console.log('Response from backend:', response);
+};
+
+const GoogleMapView: FC<{ lat: number, lng: number }> = ({ lat, lng }) => {
     const navigation = useNavigation<any>();
     const dispatch = useDispatch();
     const mapRef = useRef<MapView>(null);
-    const [myLocation, setMyLocation] = useState<{ latitude: number; longitude: number }>({ latitude: 0, longitude: 0 });
+    const [myLocation, setMyLocation] = useState<{ latitude: number; longitude: number } | null>(null);
     const places = useSelector((state: any) => state.lieuProximity.lieux);
 
     useEffect(() => {
         const getLocation = async () => {
             try {
-                const position:any = await new Promise((resolve, reject) => {
+                const position: any = await new Promise((resolve, reject) => {
                     Geolocation.getCurrentPosition(
                         (pos) => resolve(pos),
                         (error) => reject(error)
                     );
                 });
+                console.log('position***************', position);
                 const { latitude, longitude } = position.coords;
                 setMyLocation({ latitude, longitude });
-                const numPoints = 100; // Nombre de points pour définir le cercle
-                const coords = calculateCircleCoordinates(latitude, longitude, 1, numPoints); // Rayon de 1 km
-                if(coords){
+                const coords = calculateRectangleCoordinates(latitude, longitude);
+                if (coords) {
                     sendDataToBackend(coords, dispatch);
                 }
             } catch (error) {
@@ -40,110 +65,75 @@ const GoogleMapView: FC = () => {
     }, [dispatch]);
 
     useEffect(() => {
-        if (mapRef.current) {
+        if (myLocation && mapRef.current) {
             mapRef.current.animateToRegion({
                 latitude: myLocation.latitude,
                 longitude: myLocation.longitude,
-                latitudeDelta: 0.03,
-                longitudeDelta: 0.03,
+                latitudeDelta: 0.12,
+                longitudeDelta: 0.41,
             });
+            navigation.navigate("Home", { lat: myLocation.latitude, lng: myLocation.longitude });
         }
     }, [myLocation]);
 
-    const calculateCircleCoordinates = (lat: number, lng: number, radiusInKm: number, numPoints: number) => {
-        const earthRadius = 6371; // Rayon de la Terre en kilomètres
-        const centerLat = lat * Math.PI / 180; // Convertir la latitude en radians
-        const centerLng = lng * Math.PI / 180; // Convertir la longitude en radians
-        const deltaAngle = (2 * Math.PI) / numPoints; // Angle entre chaque point
-    
-        const circleCoordinates = [];
-    
-        for (let i = 0; i < numPoints; i++) {
-            const angle = deltaAngle * i;
-            const offsetX = radiusInKm / earthRadius * Math.cos(angle); // Décalage en longitude
-            const offsetY = radiusInKm / earthRadius * Math.sin(angle); // Décalage en latitude
-            const newX = centerLng + offsetX; // Nouvelle longitude
-            const newY = centerLat + offsetY; // Nouvelle latitude
-    
-            // Convertir les coordonnées en degrés
-            const newLng = newX * 180 / Math.PI;
-            const newLat = newY * 180 / Math.PI;
-    
-            circleCoordinates.push({ latitude: newLat, longitude: newLng });
-        }
-    
-        // Ajoutez le premier point à la fin pour fermer le cercle
-        circleCoordinates.push(circleCoordinates[0]);
-    
-        return circleCoordinates;
-    };
-    
-
-    const sendDataToBackend = async (coords: any, dispatch: any) => {
-        // Envoyez les données au backend
-        const [topLeft, topRight, bottomRight, bottomLeft] = coords;
-        const data = {
-            topLeft: { latitude: topLeft.latitude, longitude: topLeft.longitude },
-            bottomRight: { latitude: bottomRight.latitude, longitude: bottomRight.longitude }
-        };
-
-        console.log('Data to be sent:', data);
-        const response = await dispatch(handleLieuProximity(data));
-        console.log('Response from backend:', response);
-    };
-
     function goToForgotPassword() {
         try {
-            navigation.navigate('detailsLieu');
+            navigation.navigate('mapPlaceProximity');
         } catch (error) {
             console.error('Navigation error:', error);
         }
     }
+
+    const translatedTitle = translate('votrePosition') || 'votre position';
+    const translatedDescription = translate('vousEtesIci') || 'Vous êtes ici';
+
+    if (!myLocation) {
+        return <View><Text>Loading...</Text></View>;
+    }
+
     return (
-        <View style={styles.container}>
-            <MapView
-                style={styles.map}
-                ref={mapRef}
-                showsUserLocation={true}
-                initialRegion={{
-                    latitude: myLocation.latitude,
-                    longitude: myLocation.longitude,
-                    latitudeDelta: 0.03,
-                    longitudeDelta: 0.03,
-                }}
-            >
-                {/* Marqueur pour la position de l'utilisateur */}
-                <Marker
-                    coordinate={{ latitude: myLocation.latitude, longitude: myLocation.longitude }}
-                    title="Votre position"
-                    description="Vous êtes ici"
-                >
-                    <Image source={require('../../../assets/images/avatarProfil.png')} style={styles.markerImage} />
-                </Marker>
-                {/* Cercle représentant la zone de proximité */}
-                <Circle
-                    center={{ latitude: myLocation.latitude, longitude: myLocation.longitude }}
-                    radius={1000} // Rayon en mètres (1 km)
-                    fillColor="rgba(135, 206, 235, 0.5)" // Couleur de remplissage
-                    strokeColor="rgba(135, 206, 235, 0.5)" // Couleur de la bordure
-                />
-                {/* Marqueurs pour les lieux à proximité */}
-                {places && places.length > 0 && places.map((place:any, index:number) => (
-                    <Marker
-                        key={index}
-                        coordinate={{ latitude: place.latitude, longitude: place.longitude }}
-                        title={place.name}
-                    >
-                        <Image source={require('../../../assets/images/logo333.png')} style={styles.markerImage} />
-                    </Marker>
-                ))}
-            </MapView>
-            {/* Bouton pour afficher les détails du lieu */}
-            <View style={styles.buttonContainer}>
-                <TouchableOpacity onPress={goToForgotPassword}>
-                    <FontAwesome5 name="place-of-worship" size={7 * 3} color={palette.white} />
-                </TouchableOpacity>
+        <View style={{ padding: 15 }}>
+            <View style={{ }}>
+                <Text style={styles.title}>
+                    {translate('principauxLieuxAproximité')}
+                </Text>
             </View>
+            <View style={{ borderRadius: 30, overflow: 'hidden', marginTop: 15 }}>
+                <MapView
+                    style={styles.map}
+                    ref={mapRef}
+                    showsUserLocation={true}
+                    initialRegion={{
+                        latitude: myLocation.latitude,
+                        longitude: myLocation.longitude,
+                        latitudeDelta: 0.12,
+                        longitudeDelta: 0.41,
+                    }}
+                >
+                    <Marker
+                        coordinate={{ latitude: myLocation.latitude, longitude: myLocation.longitude }}
+                        title={translatedTitle}
+                        description={translatedDescription}
+                    >
+                        <Image source={require('../../../assets/images/avatarProfil.png')} style={{ width: 55, height: 50, marginBottom: 8 }} />
+                    </Marker>
+                    {places?.map((place: any, index: number) => (
+                        <Marker
+                            key={index}
+                            coordinate={{ latitude: place.latitude, longitude: place.longitude }}
+                            title={place.nom}
+                            // title={translatedNames[index] || place.nom} 
+                            // description="How are you!"
+                        />
+                    ))}
+                </MapView>
+            </View>
+            <TouchableOpacity
+                style={{ position: 'absolute', bottom: 20, right: 20, backgroundColor: 'rgba(0, 0, 0, 0.5)', padding: 10, borderRadius: 10 }}
+                onPress={goToForgotPassword}
+            >
+                <MaterialIcons name="zoom-out-map" size={7 * 3} color={palette.white} />
+            </TouchableOpacity>
         </View>
     );
 };

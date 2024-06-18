@@ -60,6 +60,10 @@ export function* handleGenerateAndStoreAudio(action: any): Generator<any, any, a
     yield put( convertireTextVersAudioEtStokerFailure(error.message)); // Gérer les erreurs
   }
 }
+
+
+
+//non
 //recuperer l'audio d'une exposition detectée
 export function* handleGetAudio(action: any): Generator<any, any, any> {
   try {
@@ -76,19 +80,6 @@ export function* handleGetAudio(action: any): Generator<any, any, any> {
   }
 }
 
-//supprimer un audio apres une visite
-// export function* handleSupprimerAudio(action: any): Generator<any, any, any> {
-//   try {
-//     const { visitorId } = action.payload;
-//     const response = yield call(supprimerAudioAPI, visitorId);
-//     if (response.ok) {
-//       yield put(supprimerAudioSuccess(visitorId)); // Envoyer une action de succès à Redux avec l'ID du visiteur
-//     } else {
-//       yield put(supprimerAudioFailure('Échec de la suppression de l\'audio')); // Gérer l'échec de la suppression de l'audio
-//     }
-//   } catch (error:any) {
-//     yield put(supprimerAudioFailure(error.message)); // Gérer les erreurs
-//   }
-// }
+
 
 

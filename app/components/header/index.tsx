@@ -3,6 +3,7 @@ import { View, Image, TouchableOpacity, Text } from 'react-native';
 import { styles, screenWidth } from './header.style'; // Importez les styles et les dimensions de l'écran
 import { useNavigation } from '@react-navigation/native';
 import { palette } from '../../theme/palette';
+import { translate } from '../../i18n';
 
 const Header = () => {
 
@@ -17,7 +18,7 @@ const Header = () => {
         color:palette.black,
         fontSize:20,
         marginTop:"10%",
-        }}>Décoverie</Text>
+        }}>{translate('appName')}</Text>
         </View>
      
       <TouchableOpacity

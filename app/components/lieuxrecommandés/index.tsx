@@ -1,7 +1,7 @@
 
 
-import React, { useEffect } from 'react';
-import {Image, View, StyleSheet, TouchableOpacity, Text, FlatList, TextInput, ImageBackground} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {Image, View, StyleSheet, TouchableOpacity, Text, FlatList, TextInput, ImageBackground, Animated} from 'react-native';
 import { shadow, sizes, spacing2} from '../../theme/spacing';
 import {palette} from '../../theme/palette';
 import Header from '../header';
@@ -26,7 +26,24 @@ const LieuxRecommendes = () => {
 
   console.log("tous  les lieux",touslieux);
   
+  const [opacity] = useState(new Animated.Value(0));
 
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 1000,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacity, {
+          toValue: 0,
+          duration: 1000,
+          useNativeDriver: true,
+        }),
+      ])
+    ).start();
+  }, []);
 
   useEffect(() => {
     dispatch(recupererListeLieux());
@@ -56,21 +73,17 @@ const LieuxRecommendes = () => {
 
       <View>
         <View style={styles.containerheader}>
-          <Text style={styles.mainTitle}>Trouver</Text>
-          <Text style={styles.secondTitle}>le lieux que vous aime</Text>
+          <Text style={styles.mainTitle}>Découvrez</Text>
+          <Text style={styles.secondTitle}>vos futurs endroits préférés</Text>
         </View>
         {/* search bar */}
-        <View style={styles.searchebarsection}>
-          <View style={styles.searchbar}>
-            <Ionicons name="search" size={30} style={{marginRight:5,color:palette.lightGrey,top:5}}/>
-            <TextInput placeholder='Chercher ...' ></TextInput>
-          </View>
-        </View>
+    
         </View>
      
 
 
 <View style={{  bottom:115,}}>
+
 <FlatList 
     data={touslieux}
     numColumns={2}
@@ -93,7 +106,7 @@ const LieuxRecommendes = () => {
         }}
       >
         <Image
-          source={require('../../../assets/images/lieu2.jpg')} // Placeholder image source
+       source={{ uri: item.imagelieu }} // Placeholder image source
           style={{ width: '100%', height: 160, borderRadius: 8, marginBottom: 8 }}
 
           
@@ -112,6 +125,7 @@ const LieuxRecommendes = () => {
       <View 
       // style={{bottom:75}}
       >
+         <Text style={{ fontWeight:"600", left:"5%",bottom:"2%",color:"black"}}>Lieux recommandées</Text>
       <FlatList
         horizontal={true}
         style={{paddingVertical:5}}
@@ -128,9 +142,11 @@ const LieuxRecommendes = () => {
         borderRadius: 10,
         overflow: 'hidden',
         left: "4%",
+       
+
     }}>
     <ImageBackground
-        source={require('../../../assets/images/lieu1.jpg')}
+          source={{ uri: item.imagelieu }}
         style={{
             width: '100%',
             height: '100%',
@@ -138,19 +154,26 @@ const LieuxRecommendes = () => {
         }}
         resizeMode="cover"
     >
-              <View style={{ backgroundColor: 'rgba(0,0,0,0.5)', padding: 8, borderRadius: 12 , position: 'absolute', top: 8, left: 8}}>
+              <View style={{ backgroundColor: 'rgba(0,0,0,0.4)', padding: 5, borderRadius: 12 , position: 'absolute', top: 5, left: 5}}>
 
+
+              
         <Text style={{ color: palette.white, fontSize: 20, fontWeight: 'bold', }}>Détails</Text>
+      
+        
 </View>
-        <View style={{ backgroundColor: 'rgba(0,0,0,0.5)', padding: 8, borderRadius: 12 }}>
 
-            {/* Phrase longue rendue à la ligne */}
+{/* 
+ <Animated.View style={[styles.hoverTextContainer, { opacity }]}>
+        <Text style={styles.hoverText}>Découvrir son histoire...</Text>
+      </Animated.View> */}
+        {/* <View style={{ backgroundColor: 'rgba(0,0,0,0.5)', padding: 8, borderRadius: 12 }}>
+
             <Text style={{ color: 'white', fontSize: 14, marginBottom: 4, flexWrap: 'wrap' }}></Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}></Text>
-                {/* Ajout du texte en haut à gauche de l'image */}
             </View>
-        </View>
+        </View> */}
     </ImageBackground>
 </TouchableOpacity>
         )}
@@ -167,7 +190,7 @@ const LieuxRecommendes = () => {
         marginTop:5,
         left:7,
       }}>
-        <Text style={{ fontWeight:"600"}}>Tous</Text>
+        <Text style={{ fontWeight:"600",color:"black"}}>Tous</Text>
         <Text style={{ color:"skyblue"}}>...</Text>
       </View>
     </View>
@@ -199,6 +222,32 @@ const styles = StyleSheet.create({
   cardContainer: {
     marginLeft: spacing2.l,
     marginBottom: spacing2.l,
+  },
+  hoverTextContainer: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    padding: 5,
+    borderRadius: 5,
+  },
+  hoverText: {
+    color: 'white',
+    fontSize: 16,
+  },
+
+  searchBar: {
+    backgroundColor: '#fff',
+    paddingHorizontal: 30,
+    paddingVertical: 10,
+    marginHorizontal: 30,
+    marginTop: "2%",
+    borderRadius: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    elevation: 3,
   },
   card: {
     width: CARD_WIDTH,
@@ -242,7 +291,7 @@ const styles = StyleSheet.create({
 
 
   containerheader: {
-    bottom:"28%",
+    bottom:"55%",
     paddingHorizontal: spacing2.l,
     paddingVertical: spacing2.l,
   },

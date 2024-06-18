@@ -5,56 +5,67 @@ import { palette } from '../../theme/palette';
 export const screenWidth = Dimensions.get('screen').width;
 export const screenHeight = Dimensions.get('screen').height;
 
-
-
-
 export const styles = StyleSheet.create({
-    mainContainer: {
-        display: 'flex',
-        flex: 1,
-       flexDirection:"column"
-      },
-      textStyle: {
-        fontFamily: 'BalooBhaijaan2',
-        fontSize: 20,
-      },
+  view:{
+    marginLeft:15,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: palette.black,
+    marginRight:15,
+  },
+  categoryBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: palette.white,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderRadius: 10,
+    shadowColor: "#333333",
+    shadowOffset: { width: 1, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+  },
+  categoryBtnActive: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: palette.colorProject,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 10,
+    shadowColor: "#333333",
+    shadowOffset: { width: 1, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+  },
+  categoryBtnTxt: {
+    marginLeft: 5,
+    color: palette.black,
+  },
+  categoryBtnTxtActive: {
+    marginLeft: 5,
+    color: palette.white,
+  },
 
-      container: {
-        // flex: 1,
-        // alignItems: 'flex-start',
-        left:"4%",
-       
-        marginTop: "20%",
-        
-        
-     },
-     selectedCategory: {
-      backgroundColor: palette.colorProject,
-    },
-    logoutButton: {
-      width: '80%',
-      paddingHorizontal: 20,
-      paddingVertical: 15,
-      alignItems: 'center',
-      justifyContent: 'center',
-      // marginTop: "40%",
-      marginBottom:"5%",
-      borderWidth: 1,
-      borderColor: palette.colorProject,
-      backgroundColor:palette.colorProject,
-      borderRadius: 5,
-      left:10,
-    },
-    logoutButtonText: {
-      fontSize: 20,
-      fontWeight: 'bold',
-      color: palette.white,
-      
-    },
-  
-    link: {
-      fontSize: 24, 
-      color: "black", 
-      fontWeight: "700",
-    },
+
+    // mainContainer: {
+    //     display: 'flex',
+    //     flex: 1,
+    //    flexDirection:"column"
+    //   },
+    //   textStyle: {
+    //     fontFamily: 'BalooBhaijaan2',
+    //     fontSize: 20,
+    //   },
+
+    //   container: {
+
+    //     left:"4%",
+
+    //     marginTop: "20%",
+
+
+    //  },
+ 
 })

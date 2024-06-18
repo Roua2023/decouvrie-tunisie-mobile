@@ -3,21 +3,22 @@ import { View, Text, TextInput, TouchableOpacity, Image, Alert, ActivityIndicato
 import { useNavigation } from '@react-navigation/native';
 import { Formik } from 'formik';
 import * as yup from 'yup';
-import { useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { handleLogin } from '../../redux/slices/auth.slice';
+import { handleEnvoyerOtp, handleLogin } from '../../redux/slices/auth.slice';
 import { screenWidth, styles } from './connexion-screen.style';
 import { palette } from '../../theme/palette';
-import { useSelector } from '../../redux/store';
+import { useDispatch, useSelector } from '../../redux/store';
 import Entypo from 'react-native-vector-icons/Entypo';
 import { getUserById } from '../../redux/slices/profil.slice';
 
 const Connexion: FC = ({ navigation }:any) => {
-  const dispatch = useDispatch<any>();
+  const dispatch = useDispatch();
   //const navigation = useNavigation<any>();
   const [isLoading, setIsLoading] = useState(false);
   // const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isFormDirty, setIsFormDirty] = useState(false);
+  const isLoading2 = useSelector((state) => state.auth.isLoading);
+
 
   // const user =  useSelector<any>((state) => state.profil.user);; 
   const handleSubmit = async (values: any) => {
@@ -26,7 +27,7 @@ const Connexion: FC = ({ navigation }:any) => {
       console.log("email et password", values.email, values.password);
       const response = await dispatch(handleLogin({ email: values.email, password: values.password }));
       console.log("from handle login", response);
-      if (response && response.payload.msg == "Logged In") { 
+      if (response && response.payload.msg == "Connecté") { 
         const userID = response.payload.id;
         console.log("id",userID);
         const result=await dispatch(getUserById(userID)); 
@@ -70,7 +71,23 @@ const Connexion: FC = ({ navigation }:any) => {
     }
   };
   
+  const handleForgetPassword = async (email:any) => {
+    try {
+      console.log("email", email);
+      const response = await dispatch(handleEnvoyerOtp(email));
+      console.log("from handle otp", response);
+      if(response && response.payload) { // Vérifiez si la réponse et le payload sont définis
 
+        Alert.alert('Code de vérification', 'code envoyé avec success');
+        navigation.navigate("verifyEmail",{ email: email });
+
+      } else {
+        Alert.alert('Erreur', 'pas de reponse');
+      }
+    } catch (error) {
+      Alert.alert('Erreur', 'Une erreur est survenue lors de la connexion');
+    }
+  };
   const validationSchema = yup.object().shape({
     email: yup.string().email('Email invalide').required('Email est requis'),
     password: yup.string().required('Mot de passe est requis'),
@@ -85,7 +102,7 @@ const Connexion: FC = ({ navigation }:any) => {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start' }}>
       <Image
-        source={require("../../../assets/images/img22.jpg")}
+        source={require("../../../assets/images/login22.jpg")}
         resizeMode="cover"
         style={{ width: screenWidth, height: 300 }}
       />
@@ -106,12 +123,12 @@ const Connexion: FC = ({ navigation }:any) => {
    }) => (
     <View 
     style={{ width: '100%', height: '90%', backgroundColor: 'white', borderTopLeftRadius: 90,
-     marginTop: -100, alignItems: 'center', paddingTop: 6, paddingHorizontal: 6, paddingBottom: 6
+     marginTop: -120, alignItems: 'center', paddingTop: 6, paddingHorizontal: 6, paddingBottom: 6
      , flexDirection: 'column', justifyContent: 'flex-start' }}>
       <Image source={require("../../../assets/images/logo333.png")} style={{ width: 75, height: 75,top:10 }} 
       resizeMode="contain" />
       <Text style={{ paddingVertical: 2,color:"black",  fontSize: 24, fontWeight: 'bold' ,top:15}}>
-        Bienvenue chez Décoverie Tunisia!  👋</Text>
+        Bienvenue chez Décoverie Tunisie!  👋</Text>
 
       <View style={{ width: '100%', alignItems: 'center', justifyContent: 'center' ,top:34}}>
         <View style={{ borderWidth: 1, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 8 }}>
@@ -142,7 +159,8 @@ const Connexion: FC = ({ navigation }:any) => {
             }}
           />
         </View>
-        {touched.email && errors.email && <Text>{errors.email}</Text>}
+        {touched.email && errors.email && <Text style={{
+                  color:  palette.colorProjet1}}>{errors.email}</Text>}
 
         <View style={{ borderWidth: 1, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 8 }}>
         
@@ -182,7 +200,47 @@ const Connexion: FC = ({ navigation }:any) => {
               />
             </TouchableOpacity>
         </View>
-        {touched.password && errors.password && <Text>{errors.password}</Text>}
+        {touched.password && errors.password && <Text  style={{
+                  color:  palette.colorProjet1}} >{errors.password}</Text>}
+
+
+
+
+
+<TouchableOpacity
+onPress={()=>handleForgetPassword(values.email)}
+
+ style={{
+                backgroundColor: "white",
+                bottom: "1%",
+                width: "30%",
+                left: "-34%",
+              }}>
+  {isLoading2 ? (
+    <Text
+      style={{
+        color: palette.colorProject,
+        fontSize: 16,
+        width: "180%",
+        fontWeight: "500",
+      }}
+    >
+      Mot de Passe oublié?
+    </Text>
+  ) : (
+    <Text
+      style={{
+        color: isLoading || !values.email ? palette.grey : palette.lightOrange,
+        fontSize: 16,
+        width: "180%",
+        fontWeight: "500",
+      }}
+    >
+      Mot de Passe oublié?
+    </Text>
+  )}
+</TouchableOpacity>
+
 
         {/* <TouchableOpacity
           onPress={()=>handleSubmit()}
@@ -199,6 +257,7 @@ const Connexion: FC = ({ navigation }:any) => {
 
 
         <TouchableOpacity
+         onPress={()=>handleSubmit()}
                   style={[
                     styles.submitButton,
                     {
@@ -208,15 +267,13 @@ const Connexion: FC = ({ navigation }:any) => {
                   ]}
                 
                   
-                    
                   disabled={!values.email || !values.password || isLoading} // Désactiver le bouton si isLoading est true
                   activeOpacity={0.6}
                 >
                     {isLoading ? (
                        <ActivityIndicator size="small" color="#FFF" />
                       
-                     
-                  
+                            
                     ) : ( 
                       <Text style={{ color: 'white', fontSize: 24, fontWeight: 'bold' }}>Connecter</Text>
                     )} 
@@ -227,7 +284,7 @@ const Connexion: FC = ({ navigation }:any) => {
           <Text style={{ fontSize: 16 }}>Vous n'avez pas un compte?</Text>
           <TouchableOpacity
           onPressIn={()=>navigation.navigate('inscription')}>
-            <Text style={{ fontSize: 16, fontWeight: 'bold', left: 4 }}>S'inscrire</Text>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', left: 4,color:palette.colorProject }}>S'inscrire</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -240,3 +297,30 @@ const Connexion: FC = ({ navigation }:any) => {
 }
 
 export default Connexion;
+
+
+{/* <TouchableOpacity
+style={{
+  
+  // bottom: "1%",
+  width: "30%",
+  left: "-33%",
+  top:10,
+ 
+}}
+
+
+activeOpacity={0.6}
+>
+<Text
+  style={{
+    color:  palette.colorProject,
+  //   color: "#54408C",
+    fontSize: 16,
+    width: "180%",
+    fontWeight: "500",
+  }}
+>
+  Mot de Passe oublié?
+</Text>
+</TouchableOpacity> */}

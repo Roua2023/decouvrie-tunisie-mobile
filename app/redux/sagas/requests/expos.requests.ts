@@ -21,19 +21,24 @@ export function convertireTextVersAudioAPI(visitorId: string,lang:string, text: 
   return axiosInstance.post(url,text );
 }
 
-// Fonction pour récupérer l'audio d'une exposition
-export function recupererAudioAPI(visitorId: string) {
-
-  const nomFichier = `${visitorId}_E.mp3`;
-  const url = `${AUDIO_RECUP_ENDPOINT}/${nomFichier}`;
-  return axiosInstance.get(url);
-}
 
 
+
+
+// non utilisés !!
 // Fonction pour supp l'audio d'une exposition
 export function supprimerAudioAPI(visitorId: string) {
 
   const nomFichier = `${visitorId}_E.mp3`;
   const url = `${AUDIO_SUPP_ENDPOINT}/${nomFichier}`;
   return axiosInstance.delete(url);
+}
+
+
+// Fonction pour récupérer l'audio d'une exposition
+export function recupererAudioAPI(visitorId: string) {
+
+  const nomFichier = `${visitorId}_E.mp3`;
+  const url = `${AUDIO_RECUP_ENDPOINT}/${nomFichier}`;
+  return axiosInstance.get(url);
 }

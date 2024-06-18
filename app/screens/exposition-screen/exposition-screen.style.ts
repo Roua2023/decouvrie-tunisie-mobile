@@ -47,22 +47,76 @@ export const styles = StyleSheet.create({
     color: "black",
     left: "3%",
   },
+  // expoCard: {
+  //   display: "flex",
+  //   justifyContent: "center",
+  //   alignItems: "center",
+  //   backgroundColor: "#6b7280",
+  //   flex: 1,
+  //   height: 160,
+  //   borderRadius: 8,
+  //   // transform: [
+  //   //   { perspective: 1000 }, 
+  //   //   { rotateY: '50deg' }  // Ajustez cette valeur pour obtenir l'effet 3D souhaité
+  //   // ],
+  // },
+  // expoImage: {
+  //   height: "100%",
+  //   width: "100%",
+  //   borderRadius: 8,
+  // },
+
+   
   expoCard: {
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#6b7280",
-    flex: 1,
-    height: 160,
-    borderRadius: 8,
-    // transform: [
-    //   { perspective: 1000 }, 
-    //   { rotateY: '50deg' }  // Ajustez cette valeur pour obtenir l'effet 3D souhaité
-    // ],
+    position: 'relative',
+    marginBottom: 16,
   },
   expoImage: {
-    height: "100%",
-    width: "100%",
+    width: '100%',
+    height: 200,
     borderRadius: 8,
+  },
+  hoverTextContainer: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    padding: 5,
+    borderRadius: 5,
+  },
+  hoverText: {
+    color: 'white',
+    fontSize: 16,
+  },
+
+
+
+  codeInputContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 16,
+  },
+  codeInput: {
+    borderWidth: 1,
+    borderColor:"black",
+    borderRadius: 8,
+    padding: 8,
+    marginRight: 6,
+    marginLeft: 6,
+    flex: 1,
+  },
+  codeButton: {
+    backgroundColor: "#FFF1AA",
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor:"black",
+    paddingHorizontal: 16,
+    marginRight: 8,
+    borderRadius: 8,
+  },
+  codeButtonText: {
+    color: "black",
+    fontSize: 16,
   },
 });

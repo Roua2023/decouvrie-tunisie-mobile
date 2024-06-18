@@ -1,5 +1,5 @@
 import React, { FC, useEffect, useState } from 'react';
-import { BackHandler, Image, Text, View, TouchableOpacity } from 'react-native';
+import { BackHandler, Image, Text, View, TouchableOpacity, ScrollView, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from './detailsexpo-screen.style';
 import Slider from '@react-native-community/slider';
@@ -9,6 +9,7 @@ import { palette } from '../../theme/palette';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { convertireTextVersAudioEtStoker } from '../../redux/slices/audio.slice';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 const DetailsExpoScreen: FC = () => {
   const route = useRoute();
@@ -19,6 +20,11 @@ const DetailsExpoScreen: FC = () => {
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPlayerSetup, setIsPlayerSetup] = useState(false);
+ // const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+
+  const [isModalVisible, setIsModalVisible] = useState(false);
+
+
 
   useEffect(() => {
     if (urlAudio) {
@@ -98,12 +104,21 @@ const DetailsExpoScreen: FC = () => {
     await TrackPlayer.seekTo(progress.position - 5);
   };
 
+  // const toggleDescription = () => {
+  //   setIsDescriptionExpanded(!isDescriptionExpanded);
+  // };
+  
+
+  const toggleModal = () => {
+    setIsModalVisible(!isModalVisible);
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.maincontainer}>
         <View style={styles.artworkWrapper}>
           <Image
-            source={require('../../../assets/images/img2.jpeg')}
+          source={{ uri: expo.image }}
             style={styles.artworkimage}
           />
         </View>
@@ -111,6 +126,10 @@ const DetailsExpoScreen: FC = () => {
         <View>
           <Text style={styles.titleexpo}>{expo.nom}</Text>
           <Text style={styles.categ}>{expo.categorie}</Text>
+        <TouchableOpacity onPress={toggleModal}  style={styles.desciptionContainer}>
+          <MaterialIcons name="read-more" size={45} color={palette.colorProjet1} />
+        </TouchableOpacity>
+     
         </View>
 
         <View>
@@ -160,8 +179,52 @@ const DetailsExpoScreen: FC = () => {
           </TouchableOpacity>
         </View>
       </View>
+      {/* <View style={styles.bottomContainer}>
+        <TouchableOpacity onPress={toggleModal}>
+          <MaterialIcons name="read-more" size={30} color={palette.colorProjet1} />
+        </TouchableOpacity>
+      </View> */}
 
-      <View style={styles.bottomContainer}>
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={isModalVisible}
+        onRequestClose={toggleModal}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <ScrollView style={styles.descriptionContainer}>
+              <Text style={styles.descriptionText}>{expo.description}</Text>
+            </ScrollView>
+            <TouchableOpacity onPress={toggleModal} style={styles.closeButton}>
+              <Ionicons name="close-circle-outline" size={30} color={palette.colorProjet1} />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+      {/* <View style={styles.bottomContainer}>
+        <TouchableOpacity onPress={toggleDescription}>
+          <Text style={styles.expandButton}>
+            {isDescriptionExpanded ? 'Voir moins' : 'Voir plus'}
+          </Text>
+        </TouchableOpacity>
+        {isDescriptionExpanded ? (
+          <ScrollView style={styles.descriptionContainer}>
+            <Text style={styles.descriptionText}>{expo.description}</Text>
+          </ScrollView>
+        ) : (
+          <View style={styles.descriptionPreview}>
+            <Text numberOfLines={3} ellipsizeMode="tail" style={styles.descriptionText}>
+              {expo.description}
+            </Text>
+          </View>
+        )}
+      </View> */}
+
+
+
+
+      {/* <View style={styles.bottomContainer}>
         <View style={styles.bottomControls}>
           <TouchableOpacity>
             <Ionicons name="heart-outline" size={30} color={palette.colorProjet1} />
@@ -176,7 +239,9 @@ const DetailsExpoScreen: FC = () => {
             <Ionicons name="ellipsis-horizontal" size={30} color={palette.colorProjet1} />
           </TouchableOpacity>
         </View>
-      </View>
+
+        
+      </View> */}
     </SafeAreaView>
   );
 };

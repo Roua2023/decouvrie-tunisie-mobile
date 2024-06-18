@@ -1,127 +1,108 @@
-import React, { FC, useEffect, useState } from 'react';
-import { Text, View, FlatList, StyleSheet, Dimensions, Image, TextInput } from 'react-native';
+import React, { FC, useEffect, useRef, useState } from 'react';
+import { Text, View, SectionList, StyleSheet, Image, TextInput } from 'react-native';
 import Header from '../../components/header';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { palette } from '../../theme/palette';
-import { screenWidth } from '../profil-screen/profil-screen.style';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { styles } from './historique-screen.style';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { dispatch, useDispatch, useSelector } from '../../redux/store';
+import { useDispatch, useSelector } from '../../redux/store';
 import { recupererHistorique } from '../../redux/slices/historique.slice';
-
-const data = [
-  {
-    id: '1',
-    name: 'lieu1',
-    location: 'Paris',
-    date: '2024-05-01',
-    time: '14:23',
-    duration: '00:25:31',
-    avatar: 'https://via.placeholder.com/50',
-    incoming: true,
-  },
-  {
-    id: '2',
-    name: 'lieu2',
-    location: 'New York',
-    date: '2024-05-01',
-    time: '12:45',
-    duration: '00:13:10',
-    avatar: 'https://via.placeholder.com/50',
-    incoming: true,
-  },
-  {
-    id: '3',
-    name: 'lieu3',
-    location: 'Tokyo',
-    date: '2024-05-01',
-    time: '10:41',
-    duration: '00:03:37',
-    avatar: 'https://via.placeholder.com/50',
-    incoming: true,
-  },
-  {
-    id: '4',
-    name: 'lieu4',
-    location: 'London',
-    date: '2024-05-02',
-    time: '09:30',
-    duration: '00:18:22',
-    avatar: 'https://via.placeholder.com/50',
-    incoming: true,
-  },
-  {
-    id: '6',
-    name: 'lieu6',
-    location: 'Tunisie',
-    date: '2024-05-02',
-    time: '09:30',
-    duration: '00:18:22',
-    avatar: 'https://via.placeholder.com/50',
-    incoming: true,
-  },
-];
+import { styles } from './historique-screen.style';
+import { handleLieuById } from '../../redux/slices/lieu.slice';
 
 const Historique: FC = () => {
-
   const [searchText, setSearchText] = useState('');
-const dispatch= useDispatch();
-  const historique = useSelector((state: any) => state.historique.historiques);
-
+  const dispatch = useDispatch();
+  const historique = useSelector((state: any) => state.historique.historiques) || [];
+  const lieuxDetails = useRef<{ [key: string]: any }>({});
 
   const recupererHistoriqueVisites = async () => {
     const visiteur = await AsyncStorage.getItem('visiteur');
     if (visiteur) {
       const parsedVisiteur = JSON.parse(visiteur);
       const visitorId = parsedVisiteur.id;
-    dispatch(recupererHistorique(visitorId))
+      dispatch(recupererHistorique(visitorId));
     }
   };
 
+  const recupererDetailsLieu = async (lieuId: string) => {
+  
+      const response = await dispatch(handleLieuById(lieuId));
+      console.log("lieuuuuuuuuuuu1",response.payload);
 
+      lieuxDetails.current[lieuId] = response.payload;
+      console.log("lieuuuuuuuuuuu15",lieuxDetails);
+
+    
+  };
 
   useEffect(() => {
-    
-    
     recupererHistoriqueVisites();
-  
   }, [dispatch]);
 
-  const renderSectionHeader = (date:any) => (
+  useEffect(() => {
+    historique.forEach((historiqueItem: any) => {
+      recupererDetailsLieu(historiqueItem.lieuId);
+    });
+  }, [historique]);
+
+  const renderSectionHeader = ({ section: { title } }: any) => (
     <View style={styles.sectionHeader}>
-      <Text style={styles.sectionHeaderText}>{date}</Text>
+      <Text style={styles.sectionHeaderText}>{title}</Text>
     </View>
   );
 
-  const renderItem = ({ item }:any) => (
-    <View style={styles.item}>
-      <Image source={{ uri: item.avatar }} style={styles.avatar} />
-      <View style={styles.textContainer}>
-        <Text style={styles.name}>{item.name}</Text>
-        <Text style={styles.location}>{item.location}</Text>
-      </View>
-      <View style={styles.detailsContainer}>
-        <Text style={styles.time}>{item.time}</Text>
-        <Ionicons name="location-sharp" size={20} color={palette.colorProjet1} />
-        <Text style={styles.duration}>{item.duration}</Text>
-      </View>
-    </View>
-  );
+  const renderItem = ({ item }: any) => {
+    const lieu = lieuxDetails.current[item.lieuId];
+    
+    if (typeof lieu !== 'undefined') {
+      return (
+        <View style={styles.item}>
+          <Image source={{ uri: lieu.imagelieu || 'https://via.placeholder.com/50' }} style={styles.avatar} />
+          <View style={styles.textContainer}>
+            <Text style={styles.name}>{lieu.nom || 'Nom du lieu'}</Text>
+            <Text style={styles.location}>{item.dateVisite || 'Localisation du lieu'}</Text>
+          </View>
+          <View style={styles.detailsContainer}>
+            {/* <Text style={styles.time}>9.30</Text> */}
+            <Ionicons name="location-sharp" size={25} color={palette.colorProjet1} 
+        
+            />
+            <Text style={styles.duration}>{lieu.adresse}</Text>
+          </View>
+        </View>
+      );
+    } else {
+      // Gérer le cas où 'lieu' n'est pas défini
+      return (
+        <View style={styles.item}>
+          {/* Affichez un chargement ou un composant de chargement ici si nécessaire */}
+        </View>
+      );
+    }
+  };
 
-  const groupedData = historique.reduce((acc:any, item:any) => {
-    if (!acc[item.date]) acc[item.date] = [];
-    acc[item.date].push(item);
+  // Nouveau code pour trier les données historiques par date
+  const sortedHistorique = [...historique].sort((a, b) => {
+    return new Date(b.dateVisite).getTime() - new Date(a.dateVisite).getTime();
+  });
+
+  const groupedData = sortedHistorique.reduce((acc: any, item: any) => {
+    const date = item.dateVisite;
+    if (!acc[date]) acc[date] = [];
+    acc[date].push(item);
     return acc;
   }, {});
-  // const filteredData = searchText ? historique.filter(item=> item.name.toLowerCase().includes(searchText.toLowerCase())) : data;
 
+  const sections = Object.keys(groupedData).map(date => ({
+    title: date,
+    data: groupedData[date],
+  }));
   return (
     <View style={styles.container}>
       <Header />
-
       <View style={styles.titleContainer}>
-      <MaterialCommunityIcons name="history" color="#666" size={30} />
+        <MaterialCommunityIcons name="history" color="black" size={30} />
         <Text style={styles.title}>Historique de mes visites</Text>
       </View>
 
@@ -131,32 +112,24 @@ const dispatch= useDispatch();
         onChangeText={text => setSearchText(text)}
         value={searchText}
       /> */}
-      <>
 
-      <FlatList
-        data={Object.keys(groupedData)}
-        
-        renderItem={({ item }) => (
-          <>
-            {renderSectionHeader(item)}
-            <FlatList
-                data={historique} 
-
-              renderItem={renderItem}
-              keyExtractor={subItem => subItem.id}
-            />
-          </>
-        )}
-        keyExtractor={item => item}
-        contentContainerStyle={styles.list}
-      />
-      </>
-     
+      {sections.length > 0 ? (
+        <SectionList
+          sections={sections}
+          renderSectionHeader={renderSectionHeader}
+          renderItem={renderItem}
+          keyExtractor={(item, index) => item.id + index}
+          contentContainerStyle={styles.list}
+        />
+      ) : (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyText}>Aucune donnée disponible</Text>
+        </View>
+      )}
     </View>
   );
 };
 
+
+
 export default Historique;
-
-
-

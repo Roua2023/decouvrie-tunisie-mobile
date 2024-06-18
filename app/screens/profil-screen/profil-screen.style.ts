@@ -9,6 +9,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'flex-start',
+    marginTop:"25%",
     
     // paddingVertical: 10,
   },
@@ -71,7 +72,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 15,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: "10%",
+    marginTop: "20%",
     borderWidth: 1,
     borderColor: palette.colorProject,
     backgroundColor:palette.colorProject,

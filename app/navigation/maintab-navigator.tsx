@@ -55,16 +55,18 @@ const TabBottomNavigator = () => {
   const Tab = createBottomTabNavigator();
 
   return (
+
+    
     <Tab.Navigator
     initialRouteName='Home'
     screenOptions={{
-      tabBarActiveTintColor: palette.colorProjet1,
+      tabBarActiveTintColor: palette.colorProject,
       headerShown: false,
     }}
  
   >
     <Tab.Screen
-      name="Home"
+      name="Accueil"
       component={HomeScreen}
       options={{
         tabBarIcon: ({ color, size }) => (
@@ -73,18 +75,18 @@ const TabBottomNavigator = () => {
         tabBarLabelStyle: { fontSize: 13 },
       }}
     />
-    <Tab.Screen
+    {/* <Tab.Screen
       name="expos"
       component={ExpositionScreen}
       options={{
         tabBarIcon: ({ color, size }) => (
-          <MaterialCommunityIcons name="map-marker-check" color={palette.colorProjet1} size={20} />
+          <MaterialCommunityIcons name="map-marker-check" color={palette.colorProject} size={20} />
         ),
         tabBarLabelStyle: { fontSize: 13 },
       }}
-    />
+    /> */}
     <Tab.Screen
-      name="lieux"
+      name="Lieux"
       component={LieuxRecommendes}
       options={{
         tabBarIcon: ({ color, size }) => (
@@ -94,7 +96,7 @@ const TabBottomNavigator = () => {
       }}
     />
     <Tab.Screen
-      name="historique"
+      name="Historique"
       component={Historique}
       options={{
         tabBarIcon: ({ color, size }) => (

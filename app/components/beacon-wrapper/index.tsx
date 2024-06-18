@@ -52,7 +52,7 @@ const BeaconWrapper = ({children}: any) => {
     
     DeviceEventEmitter.addListener('beaconsDidRange', data => {
       // disable the below line to console the beacon object.
-      console.log('Beacons Found !!! ,', data);
+      console.log('Beacons detectées !!!!!!: ,', data);
       if (
         data !== null &&
         data !== undefined &&
@@ -121,7 +121,7 @@ const BeaconWrapper = ({children}: any) => {
   useEffect(() => {
     console.log('Current Data:', liveArray.current);
     console.log('---------------------------------------');
-    console.log("heyyyyyyyy",liveArray);
+    console.log("test tab ",liveArray);
     
   }, [liveArray.current.length]);
 
