@@ -147,7 +147,7 @@ console.log("return init", initialRoute);
       <SafeAreaView style={{ flex: 1 }}>
         <StatusBar translucent />
         <BeaconWrapper>
-        <AppNavigator initialRoute={initialRoute} />
+        <AppNavigator initialRoute={"tabbottom"} />
         </BeaconWrapper>
       </SafeAreaView>
     </Provider>

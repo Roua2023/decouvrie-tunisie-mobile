@@ -338,6 +338,8 @@ const seekBackward = async () => {
               <View>
                 {/* {tour.images.map((gallery, index) => ( */}
                   <TouchableOpacity
+                                      onPress={() => navigation.navigate("expos")}
+
                     style={{
                       width: 10 * 6,
                       height: 10 * 6,
@@ -347,6 +349,7 @@ const seekBackward = async () => {
                       marginBottom: 10,
                     }}
                     key={1}
+
                   >
                     <Image
               // source={{ uri: place.imagelieu }}

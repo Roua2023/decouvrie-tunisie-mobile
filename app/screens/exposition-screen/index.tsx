@@ -48,7 +48,10 @@ const ExpositionScreen: FC = () => {
   const [expoByCode, setExpoByCode] = useState<any>(null);
   const dispatch = useDispatch();
   const expositions = useSelector((state: any) => state.expo.expos);
+  console.log("expooooooooooooooo",expositions);
+  
   const beacons = useSelector((state: any) => state.beacon.liveBeacons);
+console.log("hhiiiiiiiiiiiiiiiiiiiiiiiii beacons",beacons);
 
   const toggleBluetoothSwitch = () => {
     if (!bluetoothEnabled) {
@@ -82,12 +85,17 @@ const ExpositionScreen: FC = () => {
 
 
   useEffect(() => {
-    if (bluetoothEnabled) {
+  
       const filteredBeacons = beacons.filter((beacon: any) => beacon.proximity === 'immediate' || beacon.proximity === 'near');
-      const ids = filteredBeacons.map((beacon: any) => beacon.uuid);
+      const ids = beacons.map((beacon: any) => beacon.uuid);
+      console.log("expooooooooooooooo filter",filteredBeacons);
+console.log("idssssssssssssssss",ids);
+
       dispatch(getExposByidsBeacons(ids));
-    }
-  }, [bluetoothEnabled, beacons, dispatch]);
+  
+    console.log("expooooooooooooooo",expositions);
+
+  }, [beacons, dispatch]);
 
 
   const handleGetExpoByCode = async () => {
