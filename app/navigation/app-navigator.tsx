@@ -104,7 +104,7 @@ export const AppNavigator = ({ initialRoute }:any) => {
       <AppStack.Screen name="connexion" component={ConnexionScreen} />
       <AppStack.Screen name="inscription" component={InscriptionScreen} />
       <AppStack.Screen name="preference" component={Preference} />
-      {/* <AppStack.Screen name="tabbottom" component={TabBottomNavigator} /> */}
+      <AppStack.Screen name="tabbottom" component={TabBottomNavigator} />
       <AppStack.Screen name="verifyEmail" component={VerifyEmailScreen} />
         <AppStack.Screen name="successForgetPassword" component={SuccessForgetPasswordScreen} />
         <AppStack.Screen name="successVerification" component={SuccessVerificationScreen} />

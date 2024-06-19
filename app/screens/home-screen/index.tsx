@@ -149,6 +149,8 @@ import Header from '../../components/header';
 import { handlePresenceVisiteurInLieu } from '../../redux/slices/lieu.slice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { convertireTextVersAudioEtStokerLieux } from '../../redux/slices/audio.slice';
+import { onDisplayNotification } from '../../utils/notificationHelper';
+
 
 interface DataType {
   adresse: string;

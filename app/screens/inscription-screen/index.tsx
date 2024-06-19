@@ -11,6 +11,7 @@ import {
   ScrollView,
   ActivityIndicator,
   StatusBar,
+  FlatList,
 } from 'react-native';
 import { BlurView } from "@react-native-community/blur";
 import { Formik } from "formik";
@@ -89,33 +90,36 @@ const InscriptionScreen: FC = () => {
           resizeMode="cover"
           style={{ width: screenWidth, height: 300 }}
         />
-        {isAvatarMenu && (
-          <View
-            style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 10, borderRadius: 20 }}
+
+
+{isAvatarMenu && (
+  <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 10, borderRadius: 20 }}>
+    <BlurView
+      style={{ width: screenWidth, height: screenHeight, paddingHorizontal: 4, paddingVertical: 16 }}
+      blurType="light"
+      blurAmount={4}
+    >
+      <FlatList
+        data={avatars}
+        numColumns={3} // Nombre de colonnes souhaité pour la grille
+        keyExtractor={(item) => item._id}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            onPress={() => handleAvatar(item)}
+            style={styles.avatarContainer}
           >
-            <ScrollView>
-              <BlurView
-                style={{ width: screenWidth, height: screenHeight, paddingHorizontal: 4, paddingVertical: 16, flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-evenly" }}
-                blurType="light"
-                blurAmount={4}
-              >
-                {avatars?.map((item) => (
-                  <TouchableOpacity
-                    onPress={() => handleAvatar(item)}
-                    key={item._id}
-                    style={styles.avatarContainer}
-                  >
-                    <Image
-                      source={{ uri: item?.image.asset.url }}
-                      style={{ width: "100%", height: "100%" }}
-                      resizeMode="contain"
-                    />
-                  </TouchableOpacity>
-                ))}
-              </BlurView>
-            </ScrollView>
-          </View>
+            <Image
+              source={{ uri: item?.image.asset.url }}
+              style={styles.avatarImage}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
         )}
+      />
+    </BlurView>
+  </View>
+  
+)}
 
         <View style={styles.view}>
           <SafeAreaView>

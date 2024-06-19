@@ -37,7 +37,9 @@ const DetailLieuPreferenceScreen = () => {
   console.log('route',itemId);
   const dispatch = useDispatch();
   const [categorie,setCategorie]:any=useState({});
-  const [score, setScore] = useState(false);
+  const [score, setScore] = useState();
+  console.log("--------------------------------",score);
+  
   const place = useSelector((state: any) => state.lieuProximity.lieuId);
   console.log('place',place);
 
@@ -56,11 +58,11 @@ const DetailLieuPreferenceScreen = () => {
     const fetchData = async () => {
       await dispatch(handleLieuById(itemId));
 
-      const response = await dispatch(handleScoreLieu(place.id));
-      if(response.payload){
+      const response = await dispatch(handleScoreLieu(itemId));
+      if(response.payload.score){
   
-        setScore(response.payload);
-        console.log("score-----------",response.payload);
+        setScore(response.payload.score);
+        console.log("score-----------",response.payload.score);
       }
     }
     
@@ -187,7 +189,7 @@ useEffect(() => {
               <View style={styles.headerBtnRaiting}>
                 <View style={[{marginLeft:15}, styles.facility]}>
                     <AntDesign name='star' size={20} color={palette.colorProjet1} />
-                    <Text style={{color: palette.colorProject,paddingLeft:8,fontWeight:'600'}}>4.8 / 5 {translate('scores')}</Text>
+                    <Text style={{color: palette.colorProject,paddingLeft:8,fontWeight:'600'}}>{score} {translate('scores')}</Text>
                 </View>
               </View>
             </View>
@@ -310,7 +312,7 @@ useEffect(() => {
               <View style={styles.facility}>
                   <FontAwesome5 name='calendar-alt' size={18} color='#81D4A3' />
                     <Text style={styles.facilityText}>
-                      {translatedDay || horaireActuel && horaireActuel.idJour}
+                      {translatedDay || horaireActuel && horaireActuel.jour}
                       {/* {translatedDay} */}
                       </Text>
                   </View>

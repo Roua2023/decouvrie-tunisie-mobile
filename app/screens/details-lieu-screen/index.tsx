@@ -36,7 +36,7 @@ const DetailsLieuScreen: FC = () => {
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPlayerSetup, setIsPlayerSetup] = useState(false);
-  const [score, setScore] = useState(false);
+  const [score, setScore] = useState();
   console.log('route',placeVisite,urlAudio);
   const dispatch = useDispatch();
   const place = placeVisite;
@@ -500,9 +500,9 @@ const seekBackward = async () => {
                   }}
                 >
                   
-                  {translatedDay || horaireActuel && horaireActuel.idJour}
+                  {translatedDay || horaireActuel && horaireActuel.jour}
                 </Text>
-                {horaireActuel.heureOuverture && horaireActuel.heureFermuture ? (
+                {/* {horaireActuel.heureOuverture && horaireActuel.heureFermuture ? (
                 <Text style={{ fontSize: 10 * 1.6, fontWeight: "700", color: palette.black }}>
                   {horaireActuel && horaireActuel.heureOuverture} {translate('pm')} - { horaireActuel && horaireActuel.heureFermuture} {translate('am')}
                 </Text>
@@ -510,7 +510,7 @@ const seekBackward = async () => {
                   <Text style={{ fontSize: 10 * 1.6, fontWeight: "700", color: palette.black }}>
                     {translate('fermer')}
                   </Text>
-                )}
+                )} */}
               </View>
             </View>
             <View style={{ flexDirection: "row" }}>

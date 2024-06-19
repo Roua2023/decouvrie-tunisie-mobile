@@ -102,7 +102,7 @@ const Connexion: FC = ({ navigation }:any) => {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start' }}>
       <Image
-        source={require("../../../assets/images/login22.jpg")}
+        source={require("../../../assets/images/img22.jpg")}
         resizeMode="cover"
         style={{ width: screenWidth, height: 300 }}
       />

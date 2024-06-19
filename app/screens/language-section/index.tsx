@@ -20,6 +20,7 @@ import i18nInst from '../../i18n/i18n';
 import { translate } from '../../i18n';
 import Header from '../../components/header';
 import { palette } from '../../theme/palette';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
 
 
 const Language: FC = () => {
@@ -140,10 +141,36 @@ const Language: FC = () => {
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
                 style={styles.writeTaskWrapper}
             >
-                <TouchableOpacity onPress={() => navigation.navigate("Home")}>
-                    <View style={styles.addWrapper}>
-                        <Text style={styles.addText}>+</Text>
-                    </View>
+
+                <TouchableOpacity
+                    onPress={() => navigation.navigate("Home")}
+                    style={{
+                    backgroundColor: palette.colorProject,
+                    padding: 10 * 1.8,
+                    marginHorizontal: 10 * 1.6,
+                    borderRadius: 10 * 2,
+                    flexDirection: "row",
+                    justifyContent: "center",
+                    width:'95%',
+                    }}
+
+                >
+                    <Text
+                    style={{
+                        color: palette.white,
+                        fontSize: 10 * 2,
+                        fontWeight: "bold",
+                        marginRight: 7 * 7,
+                        marginLeft: 7 * 7,
+                    }}
+                    >
+                        Valider
+                    </Text>
+                    <FontAwesome
+                    name="language"
+                    size={10 * 3}
+                    color={palette.white}
+                    />
                 </TouchableOpacity>
             </KeyboardAvoidingView>
         </View>

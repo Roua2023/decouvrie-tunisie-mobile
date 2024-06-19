@@ -23,7 +23,7 @@ export const styles = StyleSheet.create({
       sectionSousTitle:{
         fontSize: 18,
         fontWeight: 'bold',
-        color:palette.colorProjectBlue,
+        color:palette.colorProject,
       },
       items: {
         marginTop: 30,

@@ -8,6 +8,7 @@ import { convertireTextVersAudioEtStoker } from '../../redux/slices/audio.slice'
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { styles } from './exposition-screen.style';
 import { recupererExpositionParCode } from '../../redux/slices/exposCode.slice';
+import { onDisplayNotification } from '../../utils/notificationHelper';
 
 const ExpoCard = ({ expo, onPress }: any) => {
   const [opacity] = useState(new Animated.Value(0));
@@ -108,6 +109,25 @@ const ExpositionScreen: FC = () => {
       }
     }
   };
+//notif
+useEffect(() => {
+  const sendNotificationsForNearbyExpos = async () => {
+    expositions.forEach((expo: any) => {
+      try {
+        onDisplayNotification(
+          'Décoverie Tunisie',
+          `L'exposition "${expo.nom}" est à proximité de vous.`,
+          { key: expo.nom }
+        );
+        console.log('Notification envoyée avec succès pour:', expo.nom);
+      } catch (error) {
+        console.error('Erreur lors de l\'envoi de la notification pour:', expo.nom, error);
+      }
+    });
+  };
+
+  sendNotificationsForNearbyExpos();
+}, [expositions]);
 
   return (
     <View style={{ flex: 1 }}>

@@ -37,27 +37,13 @@ export async function defaultLanguage (){
 // defaultLanguage();
 
 export async function translateText(text: string) {
-  const options = {
-    method: 'POST',
-    url: 'https://deep-translate1.p.rapidapi.com/language/translate/v2',
-    headers: {
-      'content-type': 'application/json',
-      'X-RapidAPI-Key': '25627a5ea7msh9bb874bebb8039cp1b77c8jsn701bcb87d188',
-      'X-RapidAPI-Host': 'deep-translate1.p.rapidapi.com'
-    },
-    data: {
-      q: text,
-      source: 'auto',
-      target: await getLanguage()
-    }
-  };
   // const options = {
   //   method: 'POST',
   //   url: 'https://deep-translate1.p.rapidapi.com/language/translate/v2',
   //   headers: {
-  //     'x-rapidapi-key': '6276bebd5emsh71bba67e0328052p19313ajsn3b201ad71b01',
-  //     'x-rapidapi-host': 'deep-translate1.p.rapidapi.com',
-  //     'Content-Type': 'application/json'
+  //     'content-type': 'application/json',
+  //     'X-RapidAPI-Key': '25627a5ea7msh9bb874bebb8039cp1b77c8jsn701bcb87d188',
+  //     'X-RapidAPI-Host': 'deep-translate1.p.rapidapi.com'
   //   },
   //   data: {
   //     q: text,
@@ -65,6 +51,20 @@ export async function translateText(text: string) {
   //     target: await getLanguage()
   //   }
   // };
+  const options = {
+    method: 'POST',
+    url: 'https://deep-translate1.p.rapidapi.com/language/translate/v2',
+    headers: {
+      'x-rapidapi-key': '6276bebd5emsh71bba67e0328052p19313ajsn3b201ad71b01',
+      'x-rapidapi-host': 'deep-translate1.p.rapidapi.com',
+      'Content-Type': 'application/json'
+    },
+    data: {
+      q: text,
+      source: 'auto',
+      target: await getLanguage()
+    }
+  };
   //pay
   // const options = {
   //   method: 'POST',

@@ -25,7 +25,7 @@ const MapPlaceProximityScreen: FC = () => {
 
   function goToForgotPassword() {
     try {
-      navigation.navigate('home');
+      navigation.navigate('Home');
     } catch (error) {
       console.error('Navigation error:', error);
     }

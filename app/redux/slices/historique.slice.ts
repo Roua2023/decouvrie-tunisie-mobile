@@ -26,7 +26,7 @@ export const handleScoreLieu = createAsyncThunk(
   async (id :string, thunkApi) => {
     try {
       const response = await scoreLIEUAPI(id);
-      console.log("data from slice",response.data);
+      console.log("data from slice score----------------",response.data);
       return response.data;
     } catch (error:any) {
       return thunkApi.rejectWithValue(error.message);
@@ -63,7 +63,7 @@ const historiqueSlice = createSlice({
     },
     scoreLieuSuccess(state, action) {
       state.isLoading = false;
-      state.score = action.payload.user;
+      state.score = action.payload.score;
       state.error = null;
     },
     scoreLieuFailure(state, action) {
@@ -82,7 +82,7 @@ const historiqueSlice = createSlice({
       });
       builder.addCase(handleScoreLieu.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.score = action.payload;
+        state.score = action.payload.score;
         state.error = null;
       });
   },

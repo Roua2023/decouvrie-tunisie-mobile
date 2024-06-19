@@ -28,20 +28,20 @@ export const styles = StyleSheet.create({
     fontSize: 25,
   },
 
-
   avatarContainer: {
-    width: 100, 
-    height: 80, 
+    width: screenWidth / 3 - 20, // 3 avatars par ligne avec un espace de 20 entre chaque avatar
+    height: screenWidth / 3 - 20,
     margin: 8,
-    borderRadius: 50, 
-    borderWidth: 2,
-    borderColor: palette.primary, 
-    position: "relative", 
+    borderRadius: 10,
+    // borderWidth: 2,
+    // borderColor: palette.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  
   avatarImage: {
-    width: "100%",
-    height: "100%",
+    width: '100%',
+    height: '100%',
+    borderRadius: 10,
   },
 
   soustitre: {
